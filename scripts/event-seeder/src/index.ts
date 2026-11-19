@@ -1,14 +1,11 @@
 import {releaseSidebarLinks} from '#release-seed.ts';
-import {MBID_REGEXP} from '@repo/musicbrainz-ext/constants';
-import {
-  fetchEntityWithRelations,
-  seedCloneEvent,
-  seedSeriesEvent,
-  seedSubEvent,
-} from '@repo/musicbrainz-ext/event-seed';
-import {MBEvent, MBSeries} from '@repo/musicbrainz-ext/event-types';
 import {injectSidebarLinks, SidebarLink} from '@repo/musicbrainz-ext/sidebar-link';
-import {MBRelease} from '@repo/musicbrainz-ext/web-service-types';
+import {tryFetchJSON} from '@repo/musicbrainz-ext/fetch';
+import type {MBRelease} from '@repo/musicbrainz-ext/web-service-types';
+import {tryLookup} from '@repo/musicbrainz-ext/api-client';
+import {MBID_REGEXP} from '@repo/musicbrainz-ext/constants';
+import {EVENT_RELATION_INCLUDES, SERIES_RELATION_INCLUDES} from '@repo/musicbrainz-ext/event-api-types';
+import {seedCloneEvent, seedSeriesEvent, seedSubEvent} from '@repo/musicbrainz-ext/event-seed';
 
 const ADD_SUB_EVENT_LINK_ID = 'add-sub-event-link';
 const CLONE_EVENT_LINK_ID = 'clone-event-link';
@@ -20,34 +17,30 @@ async function main() {
     return;
   }
 
-  const entityType = match[1]!;
-  const entity = await fetchEntityWithRelations(entityType, match[2]!);
-  if (!entity) {
-    return;
-  }
-
-  const sidebarLinks: SidebarLink[] = await (async () => {
-    if (entityType == 'event') {
-      return [
-        {id: ADD_SUB_EVENT_LINK_ID, url: seedSubEvent(entity as MBEvent), text: 'Add sub-event'},
-        {id: CLONE_EVENT_LINK_ID, url: await seedCloneEvent(entity as MBEvent), text: 'Clone event'},
-      ];
-    } else if (entityType === 'series') {
-      const series = entity as MBSeries;
-      if (series.type && EVENT_SERIES_TYPES.includes(series.type.toLowerCase())) {
-        return [
-          {
-            id: ADD_SUB_EVENT_LINK_ID,
-            url: seedSeriesEvent(entity as MBSeries),
-            text: 'Add event',
-          },
-        ];
-      }
-    } else if (entityType === 'release') {
-      return await releaseSidebarLinks(entity as MBRelease);
+  const sidebarLinks: SidebarLink[] = [];
+  if (match[1] === 'event') {
+    const event = await tryLookup('event', match[2]!, {inc: EVENT_RELATION_INCLUDES});
+    if (!event) {
+      return;
     }
-    return [];
-  })();
+    sidebarLinks.push({id: ADD_SUB_EVENT_LINK_ID, url: seedSubEvent(event), text: 'Add sub-event'});
+    sidebarLinks.push({id: CLONE_EVENT_LINK_ID, url: await seedCloneEvent(event), text: 'Clone event'});
+  } else if (match[1] === 'series') {
+    const series = await tryLookup('series', match[2]!, {inc: SERIES_RELATION_INCLUDES});
+    if (series?.type && EVENT_SERIES_TYPES.includes(series.type.toLowerCase())) {
+      sidebarLinks.push({
+        id: ADD_SUB_EVENT_LINK_ID,
+        url: seedSeriesEvent(series),
+        text: 'Add event',
+      });
+    }
+  }
+  if (match[1] === 'release') {
+    const release = await tryFetchJSON<MBRelease>(
+      `/ws/2/release/${match[2]!}?fmt=json&inc=area-rels+artist-rels+event-rels+genre-rels+instrument-rels+label-rels+place-rels+recording-rels+release-rels+release-group-rels+series-rels+url-rels+work-rels+release-groups+recordings+artist-credits+recording-level-rels`
+    );
+    if (release) sidebarLinks.push(...(await releaseSidebarLinks(release)));
+  }
   injectSidebarLinks(sidebarLinks);
 }
 
