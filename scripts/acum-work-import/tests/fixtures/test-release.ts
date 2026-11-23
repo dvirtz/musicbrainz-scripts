@@ -618,7 +618,7 @@ class TestRelease {
           },
         ],
         'makeVotable': false,
-        'editNote': 'test',
+        'editNote': musicbrainzPage.fixtureEditNote(),
       },
       baseURL
     );
@@ -649,7 +649,7 @@ class TestRelease {
           },
         ],
         'makeVotable': false,
-        'editNote': 'test',
+        'editNote': page.fixtureEditNote(),
       },
       baseURL
     );

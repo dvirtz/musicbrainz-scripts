@@ -54,7 +54,7 @@ export class TestParentEvent {
     await page.locator('[id="id-edit-event.period.end_date.month"]').fill(this.endDate.month);
     await page.locator('[id="id-edit-event.period.end_date.day"]').fill(this.endDate.day);
 
-    await page.getByRole('textbox', {name: 'Edit note:'}).fill('test');
+    await page.getByRole('textbox', {name: 'Edit note:'}).fill(musicbrainzPage.fixtureEditNote());
     await page.getByRole('button', {name: 'Enter edit'}).click();
 
     await expect(page).toHaveURL(new RegExp(`/event/${MBID_REGEXP.source}$`, 'i'));

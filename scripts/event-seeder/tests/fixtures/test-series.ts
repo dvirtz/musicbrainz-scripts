@@ -48,7 +48,7 @@ class TestSeries {
     await expect(page.locator('select[name="edit-series.type_id"]')).toHaveValue('8');
     await expect(page.getByRole('row', {name: /held at:/i})).toContainText('Madison Square Garden');
 
-    await page.getByRole('textbox', {name: 'Edit note:'}).fill('test');
+    await page.getByRole('textbox', {name: 'Edit note:'}).fill(musicbrainzPage.fixtureEditNote());
     await page.getByRole('button', {name: 'Enter edit'}).click();
 
     await expect(page).toHaveURL(new RegExp(`/series/${MBID_REGEXP.source}$`, 'i'));

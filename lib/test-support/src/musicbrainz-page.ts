@@ -1,4 +1,4 @@
-import {expect} from '@playwright/test';
+import {expect, test} from '@playwright/test';
 import {UserscriptPage} from '@repo/test-support/userscript-page';
 import {NonUrlRelatableEntityTypeT, WsJsEditResponseT} from 'typedbrainz/types';
 
@@ -61,6 +61,27 @@ export class MusicbrainzPage {
       method: 'POST',
       baseURL,
     });
+  }
+
+  fixtureEditNote(): string {
+    const info = test.info();
+    const lines = [
+      'Created by @dvirtz/musicbrainz-scripts test fixture.',
+      `Test: ${info.titlePath.join(' > ')}`,
+      `Project: ${info.project.name}`,
+      `Retry: ${info.retry}; repeat: ${info.repeatEachIndex}; worker: ${info.workerIndex}; parallel index: ${info.parallelIndex}`,
+      `Timestamp: ${new Date().toISOString()}`,
+      `Process ID: ${process.pid}`,
+    ];
+    const {GITHUB_SERVER_URL, GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT, GITHUB_SHA} = process.env;
+    if (GITHUB_SERVER_URL && GITHUB_REPOSITORY && GITHUB_RUN_ID) {
+      const runUrl = `${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}`;
+      lines.push(`CI run: ${runUrl}${GITHUB_RUN_ATTEMPT ? `/attempts/${GITHUB_RUN_ATTEMPT}` : ''}`);
+    }
+    if (GITHUB_SHA) {
+      lines.push(`Commit: ${GITHUB_SHA}`);
+    }
+    return lines.join('\n');
   }
 
   async deleteEntity(
