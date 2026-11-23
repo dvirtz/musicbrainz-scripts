@@ -1,5 +1,8 @@
 {
   "$schema": "https://turborepo.com/schema.json",
+  "globalPassThroughEnv": [
+    "GITHUB_*"
+  ],
   "tasks": {
     "build": {
       "inputs": [
