@@ -1,7 +1,7 @@
 // cspell: ignore STEN ipis Robb
 
-import {test as existingWorkTest} from '#tests/fixtures/existing-work.ts';
 import {seedAcumStorageFromUrl} from '#tests/fixtures/acum-storage.ts';
+import {test as existingWorkTest} from '#tests/fixtures/existing-work.ts';
 import {expect, Locator} from '@playwright/test';
 import {MEDLEY_OF_LINK_TYPE_ID, WORK_OTHER_DATABASE_LINK_TYPE_ID} from '@repo/musicbrainz-ext/constants';
 import {test} from '@repo/test-support/musicbrainz-test';
@@ -503,5 +503,22 @@ test.describe('work editor', () => {
       expect(confirmations).toEqual([]);
       await expect(page).toHaveURL('/work/create');
     });
+  });
+
+  test('preserves existing work languages when importing from ACUM', async ({page, userscriptPage}) => {
+    const editUrl = '/work/4374ca04-d109-460f-8bd4-7a306448ef32/edit';
+    await userscriptPage.goto(editUrl);
+    // MusicBrainz does not label each language row individually.
+    const languages = page.locator('select[name^="edit-work.languages."]');
+    await expect(languages).toHaveCount(1);
+    await expect(languages).toHaveValue(/^(?!167$)\d+$/);
+    const originalLanguage = await languages.inputValue();
+    await userscriptPage.setLocalStorage('searchWorks', 'false');
+    const workUrl = 'https://nocs.acum.org.il/acumsitesearchdb/version?workid=1010819&versionid=1010819002';
+    await seedAcumStorageFromUrl(userscriptPage, 'work-1010819.json', workUrl);
+    await page.getByRole('button', {name: 'Import work from ACUM'}).click();
+
+    await expect(languages).toHaveCount(1);
+    await expect(languages).toHaveValue(originalLanguage);
   });
 });

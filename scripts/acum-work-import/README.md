@@ -41,7 +41,7 @@ Settings can be changed through the script manager menu.
 | Setting | Description | Default |
 | --- | --- | --- |
 | `Search for existing works` | Tries to detect if works already exist in MB and use them | `true` |
-| `Set language` | Get language from ACUM, which can sometimes be inaccurate | `true` |
+| `Set language` | Get language from ACUM if the work has no language; ACUM can sometimes be inaccurate | `true` |
 
 ## Release Notes
 
