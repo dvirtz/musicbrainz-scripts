@@ -138,6 +138,7 @@ export async function workEditData(
   const acumWorkType = await workType(track);
   const workTypesValues = Object.values(await workTypes);
   const acumWorkId = workId(track);
+  const setLanguage = originalEditData.languages.length === 0 && (await shouldSetLanguage());
   return {
     originalEditData,
     editData: {
@@ -171,7 +172,7 @@ export async function workEditData(
             return originalEditData.type_id;
         }
       })(),
-      languages: (await shouldSetLanguage())
+      languages: setLanguage
         ? mergeArrays(
             originalEditData.languages,
             await (async () => {
