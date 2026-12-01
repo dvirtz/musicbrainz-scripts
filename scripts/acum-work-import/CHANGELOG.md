@@ -1,3 +1,7 @@
+## @dvirtz/acum-work-import-v1.24.0-beta.2 (2026-12-01)
+
+* fix(acum-work-import): preserve existing work languages ([4557a8e](https://github.com/dvirtz/musicbrainz-scripts/commit/4557a8e))
+
 ## @dvirtz/acum-work-import-v1.24.0-beta.1 (2026-11-22)
 
 * fix(acum-work-import): avoid adding duplicate URLs ([2d215c2](https://github.com/dvirtz/musicbrainz-scripts/commit/2d215c2))
