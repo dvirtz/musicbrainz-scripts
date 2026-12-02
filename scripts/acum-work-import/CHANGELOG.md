@@ -1,3 +1,11 @@
+## @dvirtz/acum-work-import-v1.24.0 (2026-12-02)
+
+* fix(acum-work-import): avoid adding duplicate URLs ([a87a479](https://github.com/dvirtz/musicbrainz-scripts/commit/a87a479))
+* fix(acum-work-import): preserve existing work languages ([6cf35c0](https://github.com/dvirtz/musicbrainz-scripts/commit/6cf35c0))
+* fix(acum-work-import): resolve artist warnings across imported works ([ab1c026](https://github.com/dvirtz/musicbrainz-scripts/commit/ab1c026))
+* feat(acum-work-import): decouple warning handling from work editing ([4d30b91](https://github.com/dvirtz/musicbrainz-scripts/commit/4d30b91))
+* feat(acum-work-import): match works by name and authors ([bee31c0](https://github.com/dvirtz/musicbrainz-scripts/commit/bee31c0))
+
 ## @dvirtz/acum-work-import-v1.23.3 (2026-10-13)
 
 * fix(acum-work-import): avoid adding duplicate URL ([85b0910](https://github.com/dvirtz/musicbrainz-scripts/commit/85b0910))
