@@ -1,3 +1,8 @@
+## @dvirtz/event-seeder-v1.1.1 (2026-12-02)
+
+* fix(acum-work-import): preserve existing work languages ([6cf35c0](https://github.com/dvirtz/musicbrainz-scripts/commit/6cf35c0))
+* test(event-seeder): replay series fixture lookup from HAR ([27e50db](https://github.com/dvirtz/musicbrainz-scripts/commit/27e50db))
+
 ## @dvirtz/event-seeder-v1.1.0 (2026-07-30)
 
 * feat(event-seeder): seed event from event series ([af13bc9](https://github.com/dvirtz/musicbrainz-scripts/commit/af13bc9))
