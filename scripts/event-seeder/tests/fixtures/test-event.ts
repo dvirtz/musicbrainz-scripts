@@ -5,12 +5,6 @@ import type {EventWithRelations} from '@repo/musicbrainz-ext/event-api-types';
 import {MusicbrainzPage} from '@repo/test-support/musicbrainz-page';
 import {test as base} from '@repo/test-support/musicbrainz-test';
 
-type EventSearchResultsT = Readonly<{
-  events: ReadonlyArray<{
-    id: string;
-  }>;
-}>;
-
 type TestEventRelationshipAttribute = Readonly<{
   type: string;
   textValue?: string;
@@ -148,26 +142,16 @@ export class TestEvent {
   }
 
   private static async createEvent(musicbrainzPage: MusicbrainzPage, baseURL: string | undefined): Promise<string> {
-    const existingEventJson = await musicbrainzPage.userscriptPage.requestJSON<EventSearchResultsT>('/ws/2/event', {
-      params: {
-        query: `event:"${this.eventName}"`,
-        fmt: 'json',
-      },
-      baseURL,
-    });
-    const existingEvents = existingEventJson?.events ?? [];
+    const existingEvents = await musicbrainzPage.findEntitiesDirect('event', this.eventName, baseURL);
     if (existingEvents.length > 0) {
-      for (const candidate of existingEvents.toSorted((a, b) => a.id.localeCompare(b.id))) {
-        const event = await musicbrainzPage.userscriptPage.requestJSON<EventWithRelations>(
-          `/ws/2/event/${candidate.id}`,
-          {
-            params: {
-              fmt: 'json',
-              inc: 'area-rels+artist-rels+event-rels+place-rels+recording-rels+release-rels+release-group-rels+series-rels+url-rels+work-rels',
-            },
-            baseURL,
-          }
-        );
+      for (const candidate of existingEvents) {
+        const event = await musicbrainzPage.userscriptPage.requestJSON<EventWithRelations>(`/ws/2/event/${candidate}`, {
+          params: {
+            fmt: 'json',
+            inc: 'area-rels+artist-rels+event-rels+place-rels+recording-rels+release-rels+release-group-rels+series-rels+url-rels+work-rels',
+          },
+          baseURL,
+        });
         const relations = event.relations ?? [];
         const hasEntityRelationships = this.entityRelationships.every(expected =>
           relations.some(
