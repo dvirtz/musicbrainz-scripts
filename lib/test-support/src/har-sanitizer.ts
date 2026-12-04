@@ -1,4 +1,4 @@
-import {readFile, readdir, rm, writeFile} from 'fs/promises';
+import {readFile, readdir, rm, stat, writeFile} from 'fs/promises';
 import path from 'path';
 
 const TEXT_EXTENSIONS = new Set(['.har', '.html', '.js', '.json', '.txt', '.dat', '.css', '.svg', '.xml']);
@@ -81,17 +81,26 @@ const sanitizeHarEntries = async (harFilePath: string) => {
     }
   }
 
+  const emptyPayloads = new Set<string>();
+  for (const entry of entries) {
+    const file = entry.response.content._file;
+    if (file && (await stat(path.join(path.dirname(harFilePath), file))).size === 0) {
+      emptyPayloads.add(file);
+    }
+  }
+
   const keysWithContent = new Set();
   for (const entry of entries) {
     const key = `${entry.request.method} ${entry.request.url}`;
-    if (entry.response.content._file) {
+    if (entry.response.content._file && !emptyPayloads.has(entry.response.content._file)) {
       keysWithContent.add(key);
     }
   }
 
   har.log.entries = entries.filter(entry => {
     const key = `${entry.request.method} ${entry.request.url}`;
-    return !(keysWithContent.has(key) && !entry.response.content._file);
+    const file = entry.response.content._file;
+    return !(keysWithContent.has(key) && (!file || emptyPayloads.has(file)));
   });
 
   await writeFile(harFilePath, JSON.stringify(har, null, 2), 'utf8');
