@@ -46,8 +46,6 @@ export type MBEvent = MBEntityReference & {
   relations?: readonly MBRelationship[];
 };
 
-export type MBSeries = MBEntityReference & {name: string; relations?: readonly MBRelationship[]};
-export type MBEntity = MBEvent | MBSeries | MBRelease;
 export type MBArtistCredit = {artist: MBEntityReference; name?: string; joinphrase?: string};
 export type MBRecording = MBEntityReference & {relations?: MBRelationship[]; 'artist-credit'?: MBArtistCredit[]};
 export type MBTrack = {position: number; title: string; 'artist-credit'?: MBArtistCredit[]; recording: MBRecording};

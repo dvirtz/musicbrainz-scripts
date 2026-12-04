@@ -3,18 +3,6 @@ import {MBID_REGEXP} from '@repo/musicbrainz-ext/constants';
 import {MusicbrainzPage} from '@repo/test-support/musicbrainz-page';
 import {test as base} from '@repo/test-support/musicbrainz-test';
 
-type EventSearchResultsT = Readonly<{
-  events: ReadonlyArray<{
-    id: string;
-  }>;
-}>;
-
-type PlaceSearchResultsT = Readonly<{
-  places: ReadonlyArray<{
-    id: string;
-  }>;
-}>;
-
 class TestPlaces {
   private static readonly places = [
     {
@@ -39,16 +27,8 @@ class TestPlaces {
     placeName: string,
     baseURL: string | undefined
   ): Promise<string> {
-    const existingPlaceJson = await musicbrainzPage.userscriptPage.requestJSON<PlaceSearchResultsT>('/ws/2/place', {
-      params: {
-        query: `place:"${placeName}"`,
-        fmt: 'json',
-      },
-      baseURL,
-    });
-    if (existingPlaceJson?.places && existingPlaceJson.places.length > 0) {
-      return existingPlaceJson.places[0]!.id;
-    }
+    const [existingId] = await musicbrainzPage.findEntitiesDirect('place', placeName, baseURL);
+    if (existingId) return existingId;
 
     await musicbrainzPage.userscriptPage.goto('/place/create');
 
@@ -100,16 +80,8 @@ class TestFestivalEvent {
   }
 
   static async createEvent(musicbrainzPage: MusicbrainzPage, baseURL: string | undefined) {
-    const existingEventJson = await musicbrainzPage.userscriptPage.requestJSON<EventSearchResultsT>('/ws/2/event', {
-      params: {
-        query: `event:"${this.name}"`,
-        fmt: 'json',
-      },
-      baseURL,
-    });
-    if (existingEventJson?.events && existingEventJson.events.length > 0) {
-      return existingEventJson.events[0]!.id;
-    }
+    const [existingId] = await musicbrainzPage.findEntitiesDirect('event', this.name, baseURL);
+    if (existingId) return existingId;
 
     await musicbrainzPage.userscriptPage.goto('/event/create');
 

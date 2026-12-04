@@ -1,9 +1,8 @@
 // cspell: words eventlink
-import {ChildEventSummary, EventDetails, fetchEventDetails} from '#api.ts';
+import {ChildEventSummary, EventDetails, fetchEntityWithRelations, fetchEventDetails} from '#api.ts';
 import classes from '#ui.module.css';
 import {MBID_REGEXP} from '@repo/musicbrainz-ext/constants';
 import {getEventGid} from '@repo/musicbrainz-ext/event-path';
-import {fetchEntityWithRelations} from '@repo/musicbrainz-ext/event-seed';
 
 const GLOBAL_CONTROLS_ID = 'expand-events-global-controls';
 const TOGGLE_CLASS_NAME = 'expand-events-toggle';
@@ -345,12 +344,15 @@ function findTopLevelChildLinks(currentEventGid: string, childEventIds: Set<stri
   });
 }
 
-async function expandAll(controllers: Set<ToggleController>) {
+async function expandAll(controllers: Set<ToggleController>, signal: AbortSignal) {
   let expandedInPass = true;
   while (expandedInPass) {
     expandedInPass = false;
 
     for (const controller of Array.from(controllers)) {
+      if (signal.aborted) {
+        return;
+      }
       if (controller.isExpanded() || !controller.isVisible()) {
         continue;
       }
@@ -376,16 +378,20 @@ function injectGlobalControls(anchor: Element, controllers: Set<ToggleController
   container.id = GLOBAL_CONTROLS_ID;
 
   const expandButton = document.createElement('button');
+  let expansion: AbortController | undefined;
   expandButton.type = 'button';
   expandButton.textContent = 'Expand all';
   expandButton.addEventListener('click', () => {
-    void expandAll(controllers);
+    expansion?.abort();
+    expansion = new AbortController();
+    void expandAll(controllers, expansion.signal);
   });
 
   const collapseButton = document.createElement('button');
   collapseButton.type = 'button';
   collapseButton.textContent = 'Collapse all';
   collapseButton.addEventListener('click', () => {
+    expansion?.abort();
     collapseAll(controllers);
   });
 
@@ -408,14 +414,14 @@ export async function initializeExpandEvents() {
     return;
   }
 
-  const entityType = match[1]!;
+  const entityType = match[1] as 'event' | 'series';
   const entity = await fetchEntityWithRelations(entityType, match[2]!);
   if (!entity) {
     return;
   }
 
   const childEventIds = new Set(
-    entity.relations?.filter(rel => typeof rel.event !== 'undefined').map(rel => rel.event!.id)
+    entity.relations.flatMap(rel => (rel['target-type'] === 'event' ? [rel.event.id] : []))
   );
   if (childEventIds.size === 0) {
     return;
