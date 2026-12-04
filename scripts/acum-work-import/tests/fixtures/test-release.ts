@@ -1,6 +1,5 @@
 import {expect, Page} from '@playwright/test';
 import {EDIT_MEDIUM_CREATE, EDIT_RELEASE_CREATE} from '@repo/musicbrainz-ext/constants';
-import {ReleaseSearchResultsT} from '@repo/musicbrainz-ext/search-results';
 import {MusicbrainzPage} from '@repo/test-support/musicbrainz-page';
 import {test as base} from '@repo/test-support/userscript-test';
 import {EDIT_MEDIUM_CREATE_T, EDIT_RELEASE_CREATE_T, ReleaseT, WS_EDIT_RESPONSE_OK_T} from 'typedbrainz/types';
@@ -565,19 +564,8 @@ class TestRelease {
   }
 
   static async createRelease(musicbrainzPage: MusicbrainzPage, baseURL: string | undefined) {
-    const existingReleaseJson = await musicbrainzPage.userscriptPage.requestJSON<ReleaseSearchResultsT>(
-      '/ws/2/release',
-      {
-        params: {
-          query: `release:"${this.name}"`,
-          fmt: 'json',
-        },
-        baseURL,
-      }
-    );
-    if (existingReleaseJson.releases.length > 0) {
-      return existingReleaseJson.releases[0]!.id;
-    }
+    const [existingId] = await musicbrainzPage.findEntitiesDirect('release', this.name, baseURL);
+    if (existingId) return existingId;
 
     const response = await musicbrainzPage.createEdit(
       {

@@ -2,7 +2,8 @@ import {convertMonth} from '#convert-month.ts';
 import {findVenue} from '#place.ts';
 import {addCoverComment as addCoverCommentOption} from '#settings.tsx';
 import {createUI} from '#ui.tsx';
-import {tryFetchJSON, tryFetchText} from '@repo/fetch/fetch';
+import {tryFetchText} from '@repo/fetch/fetch';
+import {tryLookupByUrl} from '@repo/musicbrainz-api/lookup';
 import {
   EVENT_GUEST_PERFORMER_RELATIONSHIP_TYPE_ID,
   EVENT_HELD_AT_RELATIONSHIP_TYPE_ID,
@@ -12,7 +13,6 @@ import {
 } from '@repo/musicbrainz-ext/constants';
 import {editNoteFormat} from '@repo/musicbrainz-ext/edit-note';
 import {EventForm} from '@repo/musicbrainz-ext/event-form';
-import {UrlRelsSearchResultsT} from '@repo/musicbrainz-ext/search-results';
 import {executePipeline} from '@repo/rxjs-ext/execute-pipeline';
 import {
   concat,
@@ -315,9 +315,7 @@ function parseTime(query: string) {
 }
 
 async function findEvent(url: string) {
-  const existingEvent = await tryFetchJSON<UrlRelsSearchResultsT<'event'>>(
-    `https://musicbrainz.org/ws/2/url?resource=${url}&inc=event-rels&fmt=json`
-  );
+  const existingEvent = await tryLookupByUrl(new URL(url), {inc: ['event-rels']});
   return existingEvent && existingEvent.relations[0]?.event.id;
 }
 

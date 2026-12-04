@@ -1,8 +1,7 @@
 import {convertMonth} from '#convert-month.ts';
 import {createUI} from '#ui.tsx';
-import {tryFetchJSON} from '@repo/fetch/fetch';
+import {tryLookupByUrl} from '@repo/musicbrainz-api/lookup';
 import {editNoteFormat} from '@repo/musicbrainz-ext/edit-note';
-import {UrlRelsSearchResultsT} from '@repo/musicbrainz-ext/search-results';
 
 enum TypeID {
   SetlistFmUrl = '817', // MB.linkedEntities.link_type['751e8fb1-ed8d-4a94-b71b-a38065054f5d'].id
@@ -22,9 +21,7 @@ export async function handleVenuePage() {
 }
 
 export async function findVenue(url: string) {
-  const existingVenue = await tryFetchJSON<UrlRelsSearchResultsT<'place'>>(
-    `https://musicbrainz.org/ws/2/url?resource=${url}&inc=place-rels&fmt=json`
-  );
+  const existingVenue = await tryLookupByUrl(new URL(url), {inc: ['place-rels']});
   return existingVenue && existingVenue.relations[0]?.place.id;
 }
 

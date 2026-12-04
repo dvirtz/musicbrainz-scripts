@@ -1,3 +1,4 @@
+import {trySearch} from '@repo/musicbrainz-api/search';
 import {CreatorFull, Creators, creatorUrl, IPBaseNumber} from '#acum.ts';
 import {compareInsensitive} from '@repo/musicbrainz-ext/compare';
 import {
@@ -7,8 +8,8 @@ import {
   TRANSLATOR_LINK_TYPE_ID,
   WRITER_LINK_TYPE_ID,
 } from '@repo/musicbrainz-ext/constants';
-import {tryFetchJSON} from '@repo/musicbrainz-ext/fetch';
-import {ArtistSearchResultsT, UrlRelsSearchResultsT} from '@repo/musicbrainz-ext/search-results';
+import {tryLookupByUrl} from '@repo/musicbrainz-api/lookup';
+import {getJsEntity} from '@repo/musicbrainz-api/internal';
 import {ArtistT} from 'typedbrainz/types';
 
 export type ArtistLinkTypeID =
@@ -52,29 +53,32 @@ async function findArtist(ipBaseNumber: IPBaseNumber, creators: Creators | undef
       match = 'missing';
       return null;
     }
-    const byIpi = await tryFetchJSON<ArtistSearchResultsT>(`/ws/2/artist?query=ipi:${creator.number}&limit=1&fmt=json`);
+    const byIpi = await trySearch('artist', {
+      query: `ipi:${creator.number}`,
+      limit: 1,
+    });
     if (byIpi && byIpi.artists.length > 0) {
       return byIpi.artists[0]!.id;
     }
 
-    const byLink = await tryFetchJSON<UrlRelsSearchResultsT<'artist'>>(
-      `/ws/2/url?resource=${creatorUrl(creator.creatorIpBaseNumber)}&inc=artist-rels&fmt=json`
-    );
+    const byLink = await tryLookupByUrl(new URL(creatorUrl(creator.creatorIpBaseNumber)), {inc: ['artist-rels']});
     if (byLink && byLink.relations.length > 0 && byLink.relations[0]!.artist.id) {
       return byLink.relations[0]!.artist.id;
     }
 
-    const byName = await tryFetchJSON<ArtistSearchResultsT>(
-      `/ws/2/artist?query=name:(${creator.creatorHebName} OR ${creator.creatorEngName})&limit=1&fmt=json`
-    );
+    const byName = await trySearch('artist', {
+      query: `name:(${creator.creatorHebName} OR ${creator.creatorEngName})`,
+      limit: 1,
+    });
     if (byName && byName.artists.length > 0 && nameMatch(creator, byName.artists[0]!.name)) {
       match = {type: 'name', id: byName.artists[0]!.id, name: byName.artists[0]!.name};
       return byName.artists[0]!.id;
     }
 
-    const byAlias = await tryFetchJSON<ArtistSearchResultsT>(
-      `/ws/2/artist?query=alias:(${creator.creatorHebName} OR ${creator.creatorEngName})&limit=1&fmt=json`
-    );
+    const byAlias = await trySearch('artist', {
+      query: `alias:(${creator.creatorHebName} OR ${creator.creatorEngName})`,
+      limit: 1,
+    });
     if (
       byAlias &&
       byAlias.artists.length > 0 &&
@@ -89,7 +93,10 @@ async function findArtist(ipBaseNumber: IPBaseNumber, creators: Creators | undef
   })();
 
   if (artistMBID) {
-    const artist = await tryFetchJSON<ArtistT>(`/ws/js/entity/${artistMBID}`);
+    const artist = await getJsEntity<ArtistT>(artistMBID).catch(error => {
+      console.error('Failed to fetch artist:', error);
+      return null;
+    });
     return {artist, match};
   }
 

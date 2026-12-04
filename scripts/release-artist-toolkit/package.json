@@ -27,6 +27,7 @@
     "@kobalte/core": "*",
     "@repo/common-types": "workspace:^",
     "@repo/common-ui": "workspace:^",
+    "@repo/musicbrainz-api": "workspace:*",
     "@repo/musicbrainz-ext": "workspace:*",
     "@repo/rxjs-ext": "workspace:*",
     "solid-js": "*"

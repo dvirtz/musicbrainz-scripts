@@ -1,4 +1,4 @@
-import {readFile, readdir, rm, writeFile} from 'fs/promises';
+import {readFile, readdir, rm, stat, writeFile} from 'fs/promises';
 import path from 'path';
 
 const TEXT_EXTENSIONS = new Set(['.har', '.html', '.js', '.json', '.txt', '.dat', '.css', '.svg', '.xml']);
@@ -8,11 +8,11 @@ const TOKEN_PATTERNS = [
     replacement: '$1[redacted]$3',
   },
   {
-    regex: /\bpk\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g,
+    regex: /\bpk\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)?\b/g,
     replacement: 'pk.redacted.redacted.redacted',
   },
   {
-    regex: /\bsk\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g,
+    regex: /\bsk\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)?\b/g,
     replacement: 'sk.redacted.redacted.redacted',
   },
 ];
@@ -25,6 +25,7 @@ type HarEntry = {
     cookies?: unknown[];
   };
   response: {
+    status: number;
     headers?: {name: string; value: string}[];
     cookies?: unknown[];
     content: {
@@ -81,17 +82,32 @@ const sanitizeHarEntries = async (harFilePath: string) => {
     }
   }
 
+  const emptyPayloads = new Set<string>();
+  for (const entry of entries) {
+    const file = entry.response.content._file;
+    if (file && (await stat(path.join(path.dirname(harFilePath), file))).size === 0) {
+      emptyPayloads.add(file);
+    }
+  }
+
   const keysWithContent = new Set();
+  const successfulGets = new Set<string>();
   for (const entry of entries) {
     const key = `${entry.request.method} ${entry.request.url}`;
-    if (entry.response.content._file) {
+    if (entry.request.method === 'GET' && entry.response.status >= 200 && entry.response.status < 300) {
+      successfulGets.add(key);
+    }
+    if (entry.response.content._file && !emptyPayloads.has(entry.response.content._file)) {
       keysWithContent.add(key);
     }
   }
 
   har.log.entries = entries.filter(entry => {
     const key = `${entry.request.method} ${entry.request.url}`;
-    return !(keysWithContent.has(key) && !entry.response.content._file);
+    const file = entry.response.content._file;
+    // HAR replay selects a matching entry rather than replaying retries in order.
+    if (entry.response.status === 503 && successfulGets.has(key)) return false;
+    return !(keysWithContent.has(key) && (!file || emptyPayloads.has(file)));
   });
 
   await writeFile(harFilePath, JSON.stringify(har, null, 2), 'utf8');

@@ -3,12 +3,6 @@ import {MBID_REGEXP, SERIES_HELD_AT_RELATIONSHIP_TYPE_ID} from '@repo/musicbrain
 import {MusicbrainzPage} from '@repo/test-support/musicbrainz-page';
 import {test as base} from '@repo/test-support/musicbrainz-test';
 
-type SeriesSearchResultsT = Readonly<{
-  series: ReadonlyArray<{
-    id: string;
-  }>;
-}>;
-
 class TestSeries {
   static readonly name = 'event-seeder test: Festival series';
   static readonly heldAt = 'a727b970-8ea0-4f75-abc8-db131f72aecb';
@@ -24,16 +18,8 @@ class TestSeries {
   readonly heldAt = TestSeries.heldAt;
 
   private static async createSeries(musicbrainzPage: MusicbrainzPage, baseURL: string | undefined): Promise<string> {
-    const existingSeriesJson = await musicbrainzPage.userscriptPage.requestJSON<SeriesSearchResultsT>('/ws/2/series', {
-      params: {
-        query: `series:"${this.name}"`,
-        fmt: 'json',
-      },
-      baseURL,
-    });
-    if (existingSeriesJson?.series && existingSeriesJson.series.length > 0) {
-      return existingSeriesJson.series[0]!.id;
-    }
+    const [existingId] = await musicbrainzPage.findEntitiesDirect('series', this.name, baseURL);
+    if (existingId) return existingId;
 
     const searchParams = new URLSearchParams();
     searchParams.append('edit-series.name', this.name);

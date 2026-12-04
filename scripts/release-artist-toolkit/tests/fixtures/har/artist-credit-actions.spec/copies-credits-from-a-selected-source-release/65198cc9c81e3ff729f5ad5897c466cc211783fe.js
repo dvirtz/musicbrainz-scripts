@@ -1,0 +1,2 @@
+"use strict";(self.webpackChunkmusicbrainz_server=self.webpackChunkmusicbrainz_server||[]).push([[1723],{Z0uSk3q(e,r,s){var u=s("EVdnBjI"),n=s.n(u);window.$=n(),window.jQuery=n()}},e=>{e.O(0,[8096],()=>e("Z0uSk3q"));e.O()}]);
+//# sourceMappingURL=jquery-global-dbd12ca.js.map

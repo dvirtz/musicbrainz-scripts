@@ -20,6 +20,7 @@
     "@repo/common": "workspace:*",
     "@repo/common-ui": "workspace:*",
     "@repo/fetch": "workspace:*",
+    "@repo/musicbrainz-api": "workspace:*",
     "@repo/musicbrainz-ext": "workspace:*",
     "@repo/rxjs-ext": "workspace:*",
     "dom-mutations": "*",
