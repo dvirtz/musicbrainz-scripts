@@ -136,13 +136,43 @@ test.describe('expand-events', () => {
   });
 
   test('expand all and collapse all work on the real event page', async ({userscriptPage, page}) => {
+    let finishLookup!: () => void;
+    const pendingLookup = new Promise<void>(resolve => {
+      finishLookup = resolve;
+    });
+    const detailsUrl = `**/ws/2/event/*?inc=${encodeURIComponent('event-rels+place-rels')}`;
+    const unroute = await userscriptPage.route(detailsUrl, async (route, request) => {
+      await pendingLookup;
+      await route.fulfill({
+        json: {
+          id: new URL(request.url()).pathname.split('/').at(-1),
+          name: 'Pending event',
+          type: 'Concert',
+          'type-id': null,
+          disambiguation: '',
+          time: '',
+          setlist: '',
+          cancelled: false,
+          'life-span': {begin: null, end: null, ended: false},
+          relations: [],
+        },
+      });
+    });
     await userscriptPage.goto(`/event/${FESTIVAL_GID}`);
 
+    const lookup = page.waitForRequest(detailsUrl);
     await page.getByRole('button', {name: 'Expand all'}).click();
-    await expect(page.locator('[data-expand-events-row-for]:not([hidden])').first()).toBeVisible();
+    await lookup;
+    await expect(page.getByRole('button', {name: /^Collapse event /}).first()).toBeVisible();
 
     await page.getByRole('button', {name: 'Collapse all'}).click();
+    finishLookup();
+    await expect(
+      page.getByRole('link', {name: 'editing history', exact: true, includeHidden: true}).first()
+    ).toBeAttached();
     await expect(page.locator('[data-expand-events-row-for]:not([hidden])')).toHaveCount(0);
+    await expect(page.getByRole('button', {name: /^Collapse event /})).toHaveCount(0);
+    await unroute();
   });
 
   test('retries a temporarily unavailable event lookup', async ({userscriptPage, page}) => {

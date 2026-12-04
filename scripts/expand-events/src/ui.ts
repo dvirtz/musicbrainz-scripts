@@ -344,12 +344,15 @@ function findTopLevelChildLinks(currentEventGid: string, childEventIds: Set<stri
   });
 }
 
-async function expandAll(controllers: Set<ToggleController>) {
+async function expandAll(controllers: Set<ToggleController>, signal: AbortSignal) {
   let expandedInPass = true;
   while (expandedInPass) {
     expandedInPass = false;
 
     for (const controller of Array.from(controllers)) {
+      if (signal.aborted) {
+        return;
+      }
       if (controller.isExpanded() || !controller.isVisible()) {
         continue;
       }
@@ -375,16 +378,20 @@ function injectGlobalControls(anchor: Element, controllers: Set<ToggleController
   container.id = GLOBAL_CONTROLS_ID;
 
   const expandButton = document.createElement('button');
+  let expansion: AbortController | undefined;
   expandButton.type = 'button';
   expandButton.textContent = 'Expand all';
   expandButton.addEventListener('click', () => {
-    void expandAll(controllers);
+    expansion?.abort();
+    expansion = new AbortController();
+    void expandAll(controllers, expansion.signal);
   });
 
   const collapseButton = document.createElement('button');
   collapseButton.type = 'button';
   collapseButton.textContent = 'Collapse all';
   collapseButton.addEventListener('click', () => {
+    expansion?.abort();
     collapseAll(controllers);
   });
 
