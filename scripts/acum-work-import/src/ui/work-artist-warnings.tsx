@@ -17,7 +17,7 @@ import {ArtistT} from 'typedbrainz/types';
 import {WorkWarning, WorkWarningContext} from '#work-warning.ts';
 import type {WarningStore} from '#warning-store.ts';
 import {addArtistRelationship} from '#relationships.ts';
-import {fetchJSON} from '@repo/musicbrainz-ext/fetch';
+import {apiLookup} from '@repo/musicbrainz-api/lookup';
 
 function artistUpdateAction(
   track: WorkBean,
@@ -95,15 +95,7 @@ function artistLinkTypeName(linkTypeID: ArtistLinkTypeID): string {
 }
 
 async function artistHasIpiOrAcumLink(artist: ArtistT, ipi: string, ipBaseNumber: string) {
-  type ArtistResponse = {
-    ipis?: string[];
-    relations?: Array<{
-      'target-type'?: string;
-      url?: {id?: string; resource?: string};
-    }>;
-  };
-
-  const {ipis, relations} = await fetchJSON<ArtistResponse>(`/ws/2/artist/${artist.gid}?fmt=json&inc=url-rels`);
+  const {ipis, relations} = await apiLookup('artist', artist.gid, {inc: ['url-rels']});
 
   return (
     ipis?.includes(ipi) ||

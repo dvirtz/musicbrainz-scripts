@@ -1,0 +1,110 @@
+import type {RelatableEntityType} from '#api-types/data/entity.ts';
+
+/** Include parameters can be specified to request more information from the API. */
+export type IncludeParameter = string;
+
+/**
+ * Helper type to mark a property of an entity as optional sub-query.
+ * The additional {@linkcode Data} from a sub-query is only present in API
+ * responses if the {@linkcode RequiredInclude} parameter is specified.
+ *
+ * Types which are using this helper have to be unwrapped again before usage,
+ * {@linkcode WithIncludes} or {@linkcode Unwrap} will do this.
+ */
+export type $SubQuery<Data, RequiredInclude extends IncludeParameter> = {
+  readonly __inc__: RequiredInclude;
+  readonly __data__: Data;
+};
+
+/**
+ * {@linkcode Data} with additional information for the given include parameters.
+ *
+ * Recursively unwraps the data and removes unavailable properties.
+ */
+export type WithIncludes<Data, Include extends IncludeParameter> = Data extends object
+  ? Pick<UnwrapProperties<Data, Include>, AvailableKeys<Data, Include>>
+  : // Leave primitive values alone, there is nothing to unwrap.
+    Data;
+
+/**
+ * Keys of all properties which are included in {@linkcode Entity} for the given
+ * {@linkcode Include} parameters.
+ */
+type AvailableKeys<Entity extends object, Include extends IncludeParameter> = Exclude<
+  {
+    [Key in keyof Entity]: Exclude<Entity[Key], undefined> extends $SubQuery<infer _Data, infer RequiredInclude> // Exclude `undefined` from value to also detect optional sub-queries. // Check if the value is a sub-query and infer its include type.
+      ? // Return key if the required include parameter is specified.
+        RequiredInclude extends Include
+        ? Key
+        : never
+      : // Always return the key of regular properties.
+        Key;
+  }[keyof Entity],
+  // TS allows optional properties to be `undefined` by default, exclude it.
+  undefined
+>;
+
+/**
+ * Recursively unwraps the data of all {@linkcode $SubQuery} properties for which
+ * the required {@linkcode Include} parameters have been specified and removes
+ * all sub-queries (by replacing them with `never`) for which this is not the case.
+ *
+ * - Pass `never` as {@linkcode Include} to omit all sub-queries.
+ * - Pass {@linkcode IncludeParameter} to include all sub-queries.
+ */
+type UnwrapProperties<Entity extends object, Include extends IncludeParameter> = {
+  // Process all properties (preserves optionality), keys still have to be filtered later.
+  [Key in keyof Entity]: Exclude<Entity[Key], undefined> extends $SubQuery<infer Data, infer RequiredInclude> // Check if the value is a sub-query and infer its data and include type.
+    ? // Unwrap the sub-query if the required include parameter is specified.
+      RequiredInclude extends Include
+      ? UnwrapData<Data, Include>
+      : never
+    : // Always unwrap regular properties to find nested sub-queries.
+      UnwrapData<Entity[Key], Include>;
+};
+
+/** Applies the sub-query data unwrapping for all objects from the given data. */
+type UnwrapData<Data, Include extends IncludeParameter> =
+  // Skip empty arrays, they cause trouble when inferring their item type.
+  Data extends never[]
+    ? []
+    : // Each item of a data array has to be unwrapped individually (except primitives).
+      Data extends Array<infer Item>
+      ? // Turn off distributivity to leave primitive union types alone.
+        [Item] extends [string | number | undefined]
+        ? Item[]
+        : WithIncludes<Item, Include>[]
+      : WithIncludes<Data, Include>;
+
+/**
+ * All possible include parameter values for the given {@linkcode Entity}.
+ *
+ * Recursively collects {@linkcode IncludeParameter} values which affect the
+ * presence of sub-query properties from the given entity type and its children.
+ */
+export type CollectIncludes<Entity extends object> = Exclude<
+  {
+    [Key in keyof Entity]: Exclude<Entity[Key], undefined> extends $SubQuery<infer Data, infer RequiredInclude> // Check if the value is a sub-query and infer its data and include type.
+      ? // Return the includes of the sub-query and collect those from its data.
+        RequiredInclude | CollectSubQueryIncludes<Data>
+      : // Collect includes from all regular child properties.
+        CollectSubQueryIncludes<Entity[Key]>;
+  }[StringKeyOf<Entity>], // Lookup the collected include value of each property.
+  undefined // Optional entity properties will add `undefined` to the type.
+>;
+
+type StringKeyOf<T> = keyof T extends string ? keyof T : never;
+
+/** Collects sub-query include parameters from all objects of the given data. */
+type CollectSubQueryIncludes<Data> =
+  // Collect includes of the items of a data array instead of the array itself.
+  Data extends Array<infer Item extends object>
+    ? CollectIncludes<Item>
+    : Data extends object
+      ? CollectIncludes<Data>
+      : // Leave scalar values alone, there is nothing to collect.
+        never;
+
+/** Derives the possible relationship target entity types from the given include parameters. */
+export type PossibleRelTargetType<Include extends IncludeParameter> =
+  Include extends `${infer Type extends RelatableEntityType}-rels` ? Type : never;

@@ -36,16 +36,18 @@ export const test = base.extend<{
     const unrouteSearch = await userscriptPage.route('**/ws/2/work?*', route =>
       route.fulfill({json: {count: 1, works: [{id: workId}]}})
     );
-    const unrouteLookup = await userscriptPage.route(`**/ws/2/work/${workId}*`, async route => {
-      await route.fulfill({
-        json: {
-          id: workId,
-          title: 'MEET THE STARS',
-          attributes: [],
-          relations: [{artist: {id: existingWorkArtist.id}}],
-        },
-      });
-    });
+    const unrouteLookup = await userscriptPage.route(
+      url => url.pathname === `/ws/2/work/${workId}` && url.searchParams.has('inc'),
+      route =>
+        route.fulfill({
+          json: {
+            id: workId,
+            title: 'MEET THE STARS',
+            attributes: [],
+            relations: [{artist: {id: existingWorkArtist.id}}],
+          },
+        })
+    );
     const unrouteEntity = await userscriptPage.route(`**/ws/js/entity/${workId}`, route =>
       route.fulfill({json: {id: 123, gid: workId, name: 'MEET THE STARS', entityType: 'work'}})
     );

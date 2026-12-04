@@ -1122,6 +1122,7 @@ __metadata:
     "@repo/common-types": "workspace:*"
     "@repo/common-ui": "workspace:*"
     "@repo/fetch": "workspace:*"
+    "@repo/musicbrainz-api": "workspace:*"
     "@repo/musicbrainz-ext": "workspace:*"
     "@repo/rxjs-ext": "workspace:*"
     "@repo/test-support": "workspace:*"
@@ -1145,6 +1146,7 @@ __metadata:
     "@repo/common-types": "workspace:*"
     "@repo/common-ui": "workspace:^"
     "@repo/fetch": "workspace:*"
+    "@repo/musicbrainz-api": "workspace:*"
     "@repo/musicbrainz-ext": "workspace:*"
     "@repo/rxjs-ext": "workspace:*"
     "@repo/test-support": "workspace:*"
@@ -1167,6 +1169,7 @@ __metadata:
     "@playwright/test": "npm:*"
     "@repo/common-types": "workspace:*"
     "@repo/fetch": "workspace:*"
+    "@repo/musicbrainz-api": "workspace:*"
     "@repo/musicbrainz-ext": "workspace:*"
     "@repo/rxjs-ext": "workspace:*"
     "@repo/test-support": "workspace:*"
@@ -1188,6 +1191,7 @@ __metadata:
   dependencies:
     "@playwright/test": "npm:*"
     "@repo/common-types": "workspace:*"
+    "@repo/musicbrainz-api": "workspace:*"
     "@repo/musicbrainz-ext": "workspace:*"
     "@repo/rxjs-ext": "workspace:*"
     "@repo/test-support": "workspace:*"
@@ -1211,6 +1215,7 @@ __metadata:
   dependencies:
     "@playwright/test": "npm:*"
     "@repo/common-types": "workspace:*"
+    "@repo/musicbrainz-api": "workspace:*"
     "@repo/musicbrainz-ext": "workspace:*"
     "@repo/rxjs-ext": "workspace:*"
     "@repo/test-support": "workspace:*"
@@ -1297,6 +1302,7 @@ __metadata:
     "@playwright/test": "npm:*"
     "@repo/common-types": "workspace:^"
     "@repo/common-ui": "workspace:^"
+    "@repo/musicbrainz-api": "workspace:*"
     "@repo/musicbrainz-ext": "workspace:*"
     "@repo/rxjs-ext": "workspace:*"
     "@repo/test-support": "workspace:*"
@@ -1338,7 +1344,7 @@ __metadata:
     "@playwright/test": "npm:*"
     "@repo/common-types": "workspace:*"
     "@repo/common-ui": "workspace:*"
-    "@repo/fetch": "workspace:*"
+    "@repo/musicbrainz-api": "workspace:*"
     "@repo/musicbrainz-ext": "workspace:*"
     "@repo/rxjs-ext": "workspace:*"
     "@repo/test-support": "workspace:*"
@@ -1365,6 +1371,7 @@ __metadata:
     "@repo/common-types": "workspace:*"
     "@repo/common-ui": "workspace:*"
     "@repo/fetch": "workspace:*"
+    "@repo/musicbrainz-api": "workspace:*"
     "@repo/musicbrainz-ext": "workspace:*"
     "@repo/rxjs-ext": "workspace:*"
     "@repo/test-support": "workspace:*"
@@ -2736,12 +2743,23 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@repo/musicbrainz-api@workspace:*, @repo/musicbrainz-api@workspace:lib/musicbrainz-api":
+  version: 0.0.0-use.local
+  resolution: "@repo/musicbrainz-api@workspace:lib/musicbrainz-api"
+  dependencies:
+    "@repo/fetch": "workspace:*"
+    "@repo/typescript-config": "workspace:*"
+    eslint: "npm:*"
+    typescript: "npm:*"
+  languageName: unknown
+  linkType: soft
+
 "@repo/musicbrainz-ext@workspace:*, @repo/musicbrainz-ext@workspace:lib/musicbrainz-ext":
   version: 0.0.0-use.local
   resolution: "@repo/musicbrainz-ext@workspace:lib/musicbrainz-ext"
   dependencies:
     "@repo/common-types": "workspace:*"
-    "@repo/fetch": "workspace:*"
+    "@repo/musicbrainz-api": "workspace:*"
     "@repo/typescript-config": "workspace:*"
     dedent: "npm:*"
     eslint: "npm:*"
@@ -2769,6 +2787,7 @@ __metadata:
   dependencies:
     "@playwright/test": "npm:*"
     "@repo/common-types": "workspace:*"
+    "@repo/fetch": "workspace:*"
     "@repo/musicbrainz-ext": "workspace:*"
     "@repo/typescript-config": "workspace:*"
     esbuild: "npm:0.25.2"

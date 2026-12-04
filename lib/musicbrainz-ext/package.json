@@ -12,18 +12,14 @@
     "./date": "./src/date.ts",
     "./create-field": "./src/create-field.ts",
     "./edit-note": "./src/edit-note.ts",
-    "./edits": "./src/edits.ts",
     "./event-form": "./src/event-form.ts",
     "./event-path": "./src/event-path.ts",
     "./event-seed": "./src/event-seed.ts",
-    "./event-types": "./src/event-types.ts",
-    "./fetch": "./src/fetch.ts",
     "./format-iswc": "./src/format-iswc.ts",
     "./get-select-value": "./src/get-select-value.ts",
     "./parse-integer-or-null": "./src/parse-integer-or-null.ts",
     "./parse-integer": "./src/parse-integer.ts",
     "./release-editor": "./src/release-editor.ts",
-    "./search-results": "./src/search-results.ts",
     "./setlist": "./src/setlist.ts",
     "./sidebar-link": "./src/sidebar-link.ts",
     "./set-input-value": "./src/set-input-value.ts",
@@ -32,7 +28,8 @@
     "./type-group": "./src/type-group.ts",
     "./type-info": "./src/type-info.ts",
     "./wait-for": "./src/wait-for.ts",
-    "./web-service-types": "./src/web-service-types.ts"
+    "./artist-credit": "./src/artist-credit.ts",
+    "./event-api-types": "./src/event-api-types.ts"
   },
   "imports": {
     "#*": "./src/*"
@@ -42,7 +39,7 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@repo/fetch": "workspace:*",
+    "@repo/musicbrainz-api": "workspace:*",
     "dedent": "*",
     "p-lazy": "*",
     "p-wait-for": "^6.0.0"

@@ -1,9 +1,8 @@
 import {
-  formatArtistCredit,
   getReleaseGroupSources,
   getSourceRelease,
   getSourceTrackArtistCredits,
-  Ws2Release,
+  ReleaseSource,
 } from '#artist-credit-source.ts';
 import classes from '#manage-artist-credits-dialog.module.css';
 import {
@@ -12,6 +11,7 @@ import {
   getTargetMediums,
   SourceTrackArtistCredit,
 } from '#release-artist-actions.ts';
+import {joinArtistCredit} from '@repo/musicbrainz-ext/artist-credit';
 import {Button} from '@kobalte/core/button';
 import {Dialog} from '@kobalte/core/dialog';
 import {createEffect, createSignal, For} from 'solid-js';
@@ -25,7 +25,7 @@ export function CopyArtistCreditsFromRelease(props: {onDone: () => void}) {
   const [open, setOpen] = createSignal(false);
   const [selectedSourceId, setSelectedSourceId] = createSignal<string>();
   const [sourceValue, setSourceValue] = createSignal('');
-  const [sources, setSources] = createSignal<Ws2Release[]>([]);
+  const [sources, setSources] = createSignal<ReleaseSource[]>([]);
   const [pendingSource, setPendingSource] = createSignal<PendingSource>();
   const [status, setStatus] = createSignal<string>();
   const [isApplying, setIsApplying] = createSignal(false);
@@ -45,9 +45,8 @@ export function CopyArtistCreditsFromRelease(props: {onDone: () => void}) {
     props.onDone();
   };
 
-  const trackCount = (source: Ws2Release) => {
-    const mediaCounts = source.media?.flatMap(medium => (medium['track-count'] ? [medium['track-count']] : []));
-    return mediaCounts?.length ? mediaCounts.join('+') : (source['track-count'] ?? '');
+  const trackCount = (source: ReleaseSource) => {
+    return source.media.map(medium => medium['track-count']).join('+');
   };
 
   const applySource = async (value: string) => {
@@ -144,7 +143,7 @@ export function CopyArtistCreditsFromRelease(props: {onDone: () => void}) {
                         </a>
                         <span class="comment">{source.disambiguation ? <> ({source.disambiguation})</> : null}</span>
                       </td>
-                      <td>{formatArtistCredit(source['artist-credit'])}</td>
+                      <td>{joinArtistCredit(source['artist-credit'])}</td>
                       <td>{trackCount(source) || ''}</td>
                       <td>{source.date ?? ''}</td>
                       <td>{source.country ?? ''}</td>

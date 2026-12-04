@@ -10,7 +10,8 @@
     "./test-config": "./src/test-config.ts",
     "./userscript-manager-mock": "./src/userscript-manager-mock.ts",
     "./userscript-page": "./src/userscript-page.ts",
-    "./userscript-test": "./src/userscript-test.ts"
+    "./userscript-test": "./src/userscript-test.ts",
+    "./musicbrainz-test-fetch": "./src/musicbrainz-test-fetch.ts"
   },
   "imports": {
     "#*": "./src/*"
@@ -21,6 +22,7 @@
   },
   "dependencies": {
     "@playwright/test": "*",
+    "@repo/fetch": "workspace:*",
     "@repo/musicbrainz-ext": "workspace:*"
   },
   "devDependencies": {

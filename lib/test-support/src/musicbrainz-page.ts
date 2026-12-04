@@ -63,7 +63,23 @@ export class MusicbrainzPage {
     });
   }
 
+  async findEntitiesDirect(
+    entityType: 'event' | 'place' | 'series' | 'release',
+    name: string,
+    baseURL: string | undefined
+  ): Promise<string[]> {
+    const results = await this.userscriptPage.requestJSON<Array<{name: string; gid: string} | {pages: number}>>(
+      `/ws/js/${entityType}`,
+      {
+        baseURL,
+        params: {q: name, direct: 'true'},
+      }
+    );
+    return results.flatMap(result => ('name' in result && result.name === name ? [result.gid] : [])).sort();
+  }
+
   fixtureEditNote(): string {
+    expect(this.userscriptPage.isHarReplay, 'Fixture creation is only allowed in record mode.').toBe(false);
     const info = test.info();
     const lines = [
       'Created by @dvirtz/musicbrainz-scripts test fixture.',

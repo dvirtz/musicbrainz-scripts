@@ -7,14 +7,20 @@ import {AcumWorkType} from '#acum-work-type.ts';
 import {trackName, WorkBean, workId, workISWCs, workLanguage, WorkLanguage, workType} from '#acum.ts';
 import {shouldSetLanguage} from '#ui/settings.tsx';
 import {mergeArrays} from '@repo/common/merge-arrays';
-import {fetchEditParams, urlFromMbid} from '@repo/musicbrainz-ext/edits';
+import {apiLookup} from '@repo/musicbrainz-api/lookup';
 import {parseIntegerOrNull} from '@repo/musicbrainz-ext/parse-integer-or-null';
-import {workAttributeTypes, workLanguages, workTypes} from '@repo/musicbrainz-ext/type-info';
+import {
+  resolveId,
+  workAttributeAllowedValues,
+  workAttributeTypes,
+  workLanguages,
+  workTypes,
+} from '@repo/musicbrainz-ext/type-info';
 import PLazy from 'p-lazy';
 import {IswcT, WorkAttributeT, WorkLanguageT, WorkT} from 'typedbrainz/types';
 
 const ACUM_TYPE_ID = PLazy.from(async () => {
-  return Object.values(await workAttributeTypes).find(type => type.name === 'ACUM ID')!.id;
+  return resolveId(await workAttributeTypes, type => type.name === 'ACUM ID', 'id', 'ACUM ID attribute type');
 });
 
 export type WorkEditAttribute = {
@@ -103,9 +109,43 @@ export function editDataToFormData(editData: WorkEditData): FormData {
 }
 
 async function fetchWorkEditParams(mbid: string): Promise<WorkEditData> {
-  const url = urlFromMbid('work', mbid);
-  const work = await fetchEditParams<WorkT>(url);
-  return getWorkEditParams(work);
+  const [work, types, languages, attributeTypes, attributeValues] = await Promise.all([
+    apiLookup('work', mbid),
+    workTypes,
+    workLanguages,
+    workAttributeTypes,
+    workAttributeAllowedValues,
+  ]);
+  return {
+    name: work.title,
+    comment: work.disambiguation,
+    type_id:
+      work['type-id'] === null
+        ? null
+        : resolveId(types, type => type.gid === work['type-id'], 'id', `work type ${work['type-id']}`),
+    languages: work.languages.map(code =>
+      resolveId(languages, language => (language.iso_code_3 ?? language.iso_code_2t) === code, 'id', `language ${code}`)
+    ),
+    iswcs: work.iswcs,
+    attributes: work.attributes.map(attribute => ({
+      type_id: resolveId(
+        attributeTypes,
+        type => type.gid === attribute['type-id'],
+        'id',
+        `attribute type ${attribute['type-id']}`
+      ),
+      value: attribute.value,
+      value_id:
+        attribute['value-id'] === undefined
+          ? null
+          : resolveId(
+              attributeValues,
+              value => value.gid === attribute['value-id'],
+              'id',
+              `attribute value ${attribute['value-id']}`
+            ),
+    })),
+  };
 }
 
 export function workEditDataEqual(lhs: WorkEditData, rhs: WorkEditData) {

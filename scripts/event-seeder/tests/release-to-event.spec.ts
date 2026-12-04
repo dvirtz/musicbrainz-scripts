@@ -1,7 +1,7 @@
 // cspell:words Mando Diao
 import {test} from '#tests/fixtures/release-event-page.ts';
 import {expect} from '@playwright/test';
-import {MBEvent, MBRelease} from '@repo/musicbrainz-ext/web-service-types';
+import type {Event} from '@repo/musicbrainz-api/lookup';
 
 const MANDO_DIAO_RELEASE = '4d2865b4-b1a9-4bb7-920e-0ad3a06d9426';
 const MANDO_DIAO_EVENT = '836117c8-4737-42f6-ae9a-ff531e497f9e';
@@ -10,10 +10,10 @@ const LED_ZEPPELIN_RELEASE = 'c146ff21-0643-4464-9187-d115f9901d53';
 test('seeds a new event', async ({releaseEventPage}) => {
   const source = await releaseEventPage.openRelease(LED_ZEPPELIN_RELEASE);
   expect(source['release-group']?.['secondary-types']).toContain('Live');
-  expect(source.relations.some(rel => rel.event)).toBe(false);
-  const recordings = source.media.flatMap(medium => medium.tracks.map(track => track.recording));
+  expect(source.relations.some(rel => 'event' in rel)).toBe(false);
+  const recordings = source.media.flatMap(medium => (medium.tracks ?? []).map(track => track.recording));
   expect(recordings).toHaveLength(17);
-  expect(recordings.some(recording => recording.relations?.some(rel => rel.event))).toBe(false);
+  expect(recordings.some(recording => recording.relations?.some(rel => 'event' in rel))).toBe(false);
   expect(source.relations).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
@@ -47,8 +47,8 @@ test('seeds a new event', async ({releaseEventPage}) => {
 test('updates existing event', async ({releaseEventPage, userscriptPage, baseURL}) => {
   const source = await releaseEventPage.openRelease(MANDO_DIAO_RELEASE);
   expect(source['release-group']?.['secondary-types']).toContain('Live');
-  expect(source.relations.some(rel => rel.event)).toBe(false);
-  const recordings = source.media.flatMap(medium => medium.tracks.map(track => track.recording));
+  expect(source.relations.some(rel => 'event' in rel)).toBe(false);
+  const recordings = source.media.flatMap(medium => (medium.tracks ?? []).map(track => track.recording));
   expect(recordings).toHaveLength(24);
   for (const recording of recordings) {
     expect(recording.relations).toEqual(
@@ -57,7 +57,7 @@ test('updates existing event', async ({releaseEventPage, userscriptPage, baseURL
       ])
     );
   }
-  const event = await userscriptPage.requestJSON<MBEvent>(`/ws/2/event/${MANDO_DIAO_EVENT}?fmt=json`, {baseURL});
+  const event = await userscriptPage.requestJSON<Event>(`/ws/2/event/${MANDO_DIAO_EVENT}?fmt=json`, {baseURL});
   expect(event.setlist).toBe('');
 
   const url = await releaseEventPage.openSeededEditor();
@@ -70,7 +70,7 @@ test('updates existing event', async ({releaseEventPage, userscriptPage, baseURL
 });
 
 test('disables event seeding when multiple events match a release', async ({releaseEventPage, userscriptPage}) => {
-  const release: MBRelease = {
+  const release = {
     id: MANDO_DIAO_RELEASE,
     title: 'Conflicting live release',
     relations: [

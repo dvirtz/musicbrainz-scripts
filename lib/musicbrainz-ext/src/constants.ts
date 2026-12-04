@@ -56,6 +56,3 @@ export const EDIT_WORK_CREATE: EDIT_WORK_CREATE_T = 41;
 export const EDIT_MEDIUM_CREATE: EDIT_MEDIUM_CREATE_T = 51;
 export const EDIT_RELATIONSHIP_CREATE: EDIT_RELATIONSHIP_CREATE_T = 90;
 export const MBID_REGEXP = /[0-9a-f]{8}-[0-9a-f]{4}-[345][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/i;
-
-// https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting
-export const RATE_LIMIT_INTERVAL = 1000;
