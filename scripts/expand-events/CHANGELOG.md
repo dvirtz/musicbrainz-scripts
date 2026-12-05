@@ -1,3 +1,8 @@
+## @dvirtz/expand-events-v1.2.1-beta.1 (2026-12-05)
+
+* fix(expand-events): cancel pending expansion when collapsing all ([f096f2d](https://github.com/dvirtz/musicbrainz-scripts/commit/f096f2d))
+* refactor: use typed MusicBrainz client for event scripts ([89d8d26](https://github.com/dvirtz/musicbrainz-scripts/commit/89d8d26))
+
 ## @dvirtz/expand-events-v1.2.0 (2026-07-30)
 
 * feat(event-seeder): seed event from event series ([af13bc9](https://github.com/dvirtz/musicbrainz-scripts/commit/af13bc9))
