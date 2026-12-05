@@ -1,3 +1,9 @@
+## @dvirtz/event-seeder-v1.1.2-beta.1 (2026-12-05)
+
+* test: add diagnostic edit notes to test fixtures ([fbce4cc](https://github.com/dvirtz/musicbrainz-scripts/commit/fbce4cc))
+* test: reuse fixture entities through direct search ([8debc57](https://github.com/dvirtz/musicbrainz-scripts/commit/8debc57))
+* refactor: use typed MusicBrainz client for event scripts ([89d8d26](https://github.com/dvirtz/musicbrainz-scripts/commit/89d8d26))
+
 ## @dvirtz/event-seeder-v1.1.1 (2026-12-02)
 
 * fix(acum-work-import): preserve existing work languages ([6cf35c0](https://github.com/dvirtz/musicbrainz-scripts/commit/6cf35c0))
