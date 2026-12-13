@@ -25,6 +25,7 @@ type HarEntry = {
     cookies?: unknown[];
   };
   response: {
+    status: number;
     headers?: {name: string; value: string}[];
     cookies?: unknown[];
     content: {
@@ -90,8 +91,12 @@ const sanitizeHarEntries = async (harFilePath: string) => {
   }
 
   const keysWithContent = new Set();
+  const successfulGets = new Set<string>();
   for (const entry of entries) {
     const key = `${entry.request.method} ${entry.request.url}`;
+    if (entry.request.method === 'GET' && entry.response.status >= 200 && entry.response.status < 300) {
+      successfulGets.add(key);
+    }
     if (entry.response.content._file && !emptyPayloads.has(entry.response.content._file)) {
       keysWithContent.add(key);
     }
@@ -100,6 +105,8 @@ const sanitizeHarEntries = async (harFilePath: string) => {
   har.log.entries = entries.filter(entry => {
     const key = `${entry.request.method} ${entry.request.url}`;
     const file = entry.response.content._file;
+    // HAR replay selects a matching entry rather than replaying retries in order.
+    if (entry.response.status === 503 && successfulGets.has(key)) return false;
     return !(keysWithContent.has(key) && (!file || emptyPayloads.has(file)));
   });
 
