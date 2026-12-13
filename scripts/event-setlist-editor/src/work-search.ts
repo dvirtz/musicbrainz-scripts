@@ -1,4 +1,4 @@
-import {fetchJSON} from '@repo/musicbrainz-ext/fetch';
+import {apiGet} from '@repo/musicbrainz-ext/api-client';
 
 export type RelatedArtists = {hits: number | string; results: string[]};
 
@@ -15,16 +15,16 @@ export type WorkSearchResult = {
 };
 
 export async function searchWorks(query: string, id?: string) {
-  const options = {signal: AbortSignal.timeout(15000)};
+  const signal = AbortSignal.timeout(15000);
   if (id) {
-    const work = await fetchJSON<WorkSearchResult>(`${location.origin}/ws/js/entity/${id}`, options);
+    const work = await apiGet<WorkSearchResult>(`/ws/js/entity/${id}`, undefined, signal);
     if (work.entityType !== 'work') throw new Error('The MBID does not identify a work.');
     return [work];
   }
-  const params = new URLSearchParams({q: query, page: '1', direct: 'false'});
-  const response = await fetchJSON<(WorkSearchResult | {current: string; pages: number})[]>(
-    `${location.origin}/ws/js/work/?${params}`,
-    options
+  const response = await apiGet<(WorkSearchResult | {current: string; pages: number})[]>(
+    '/ws/js/work/',
+    {q: query, page: 1, direct: 'false'},
+    signal
   );
   // MusicBrainz appends pagination metadata to the autocomplete results.
   return response.filter((result): result is WorkSearchResult => 'gid' in result);

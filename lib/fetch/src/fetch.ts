@@ -40,7 +40,7 @@ export const tryFetchText = tryFetch(fetchText);
 export const tryFetchJSON = <T = object>(url: string, options?: FetchRetryOptions) =>
   tryFetch(fetchJSON<T>)(url, options);
 
-export async function fetchJSON<T = object>(url: string, options?: FetchRetryOptions): Promise<T> {
+async function fetchJSON<T = object>(url: string, options?: FetchRetryOptions): Promise<T> {
   const response = await fetchResponse(
     url,
     Object.assign(

@@ -1,44 +1,20 @@
-import {NonUrlRelatableEntityTypeT} from 'typedbrainz/types';
+import type {Alias, Artist, EntityWithMbid} from '@dvirtz/musicbrainz/api-types';
 
 type CommonSearchResultsT = Readonly<{
   count: number;
 }>;
 
 export type ArtistSearchResultsT = CommonSearchResultsT & {
-  artists: ReadonlyArray<{
-    id: string;
-    name: string;
-    aliases?: ReadonlyArray<{name: string}>;
-  }>;
-};
-
-export type UrlRelsSearchResultsT<K extends NonUrlRelatableEntityTypeT> = {
-  relations: ReadonlyArray<{
-    [key in K]: {
-      id: string;
-    };
-  }>;
+  artists: ReadonlyArray<
+    Pick<Artist, 'id' | 'name' | 'disambiguation'> & {aliases?: ReadonlyArray<Pick<Alias, 'name'>>}
+  >;
 };
 
 export type IswcLookupResultsT = Readonly<{
   'work-count': number;
-  works: ReadonlyArray<{
-    id: string;
-  }>;
-}>;
-
-export type WorkLookupResultT = Readonly<{
-  id: string;
-  title: string;
-  relations?: ReadonlyArray<{artist?: {id: string}}>;
-  attributes: ReadonlyArray<{
-    type: string;
-    value: string;
-  }>;
+  works: ReadonlyArray<EntityWithMbid>;
 }>;
 
 export type WorkSearchResultsT = CommonSearchResultsT & {
-  works: ReadonlyArray<{
-    id: string;
-  }>;
+  works: ReadonlyArray<EntityWithMbid>;
 };

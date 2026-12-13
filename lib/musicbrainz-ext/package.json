@@ -18,7 +18,6 @@
     "./event-path": "./src/event-path.ts",
     "./event-seed": "./src/event-seed.ts",
     "./event-api-types": "./src/event-api-types.ts",
-    "./fetch": "./src/fetch.ts",
     "./format-iswc": "./src/format-iswc.ts",
     "./get-select-value": "./src/get-select-value.ts",
     "./parse-integer-or-null": "./src/parse-integer-or-null.ts",
@@ -32,8 +31,7 @@
     "./track-recording-state": "./src/track-recording-state.ts",
     "./type-group": "./src/type-group.ts",
     "./type-info": "./src/type-info.ts",
-    "./wait-for": "./src/wait-for.ts",
-    "./web-service-types": "./src/web-service-types.ts"
+    "./wait-for": "./src/wait-for.ts"
   },
   "imports": {
     "#*": "./src/*"
@@ -43,8 +41,7 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@dvirtz/musicbrainz": "npm:@jsr/dvirtz__musicbrainz@0.4.3",
-    "@repo/fetch": "workspace:*",
+    "@dvirtz/musicbrainz": "npm:@jsr/dvirtz__musicbrainz@0.4.4",
     "dedent": "*",
     "p-lazy": "*",
     "p-wait-for": "^6.0.0"

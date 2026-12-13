@@ -24,6 +24,7 @@
     "rxjs": "*"
   },
   "devDependencies": {
+    "@dvirtz/musicbrainz": "npm:@jsr/dvirtz__musicbrainz@0.4.4",
     "@playwright/test": "*",
     "@repo/test-support": "workspace:*",
     "@repo/typescript-config": "workspace:*",

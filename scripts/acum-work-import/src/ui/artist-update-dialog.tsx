@@ -1,7 +1,7 @@
 import classes from '#ui/artist-update-dialog.module.css';
 import {Dialog} from '@kobalte/core/dialog';
 import {MBID_REGEXP} from '@repo/musicbrainz-ext/constants';
-import {tryFetchJSON} from '@repo/musicbrainz-ext/fetch';
+import {tryApiGet} from '@repo/musicbrainz-ext/api-client';
 import {createSignal} from 'solid-js';
 import {render} from 'solid-js/web';
 import {ArtistT} from 'typedbrainz/types';
@@ -29,7 +29,7 @@ function handleOnLoad(
   if (m) {
     if (iframe.dataset.artistSubmitted === 'true') {
       delete iframe.dataset.artistSubmitted;
-      tryFetchJSON<ArtistT>(`/ws/js/entity/${m[1]}`)
+      tryApiGet<ArtistT>(`/ws/js/entity/${m[1]}`)
         .then(artist => {
           if (artist) {
             onSubmitted(artist);

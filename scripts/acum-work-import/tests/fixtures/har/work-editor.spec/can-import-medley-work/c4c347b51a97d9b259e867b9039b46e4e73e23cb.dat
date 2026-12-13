@@ -1,0 +1,35 @@
+------WebKitFormBoundaryxZkkl9v5CJ2Isd9b
+Content-Disposition: form-data; name="edit-work.name"
+
+סוכת דוד הנופלת
+------WebKitFormBoundaryxZkkl9v5CJ2Isd9b
+Content-Disposition: form-data; name="edit-work.comment"
+
+
+------WebKitFormBoundaryxZkkl9v5CJ2Isd9b
+Content-Disposition: form-data; name="edit-work.type_id"
+
+17
+------WebKitFormBoundaryxZkkl9v5CJ2Isd9b
+Content-Disposition: form-data; name="edit-work.languages.0"
+
+167
+------WebKitFormBoundaryxZkkl9v5CJ2Isd9b
+Content-Disposition: form-data; name="edit-work.iswcs.0"
+
+T-002.101.104-0
+------WebKitFormBoundaryxZkkl9v5CJ2Isd9b
+Content-Disposition: form-data; name="edit-work.attributes.0.type_id"
+
+141
+------WebKitFormBoundaryxZkkl9v5CJ2Isd9b
+Content-Disposition: form-data; name="edit-work.attributes.0.value"
+
+1058369
+------WebKitFormBoundaryxZkkl9v5CJ2Isd9b
+Content-Disposition: form-data; name="edit-work.edit_note"
+
+
+----
+Imported from https://nocs.acum.org.il/acumsitesearchdb/work?workid=1251909 using userscript version 1.0.0 from https://homepage.com.
+------WebKitFormBoundaryxZkkl9v5CJ2Isd9b--

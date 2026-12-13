@@ -3,6 +3,8 @@ import {ArtistLookupCache, findArtistCached} from '#artists.ts';
 import {shouldSearchWorks} from '#ui/settings.tsx';
 import {WorkNameMatchWarning} from '#ui/work-data-warnings.tsx';
 import type {WarningStore} from '#warning-store.ts';
+import {Work} from '@dvirtz/musicbrainz';
+import {apiGet, apiLookup, tryApiGet} from '@repo/musicbrainz-ext/api-client';
 import {assertMB} from '@repo/musicbrainz-ext/asserts';
 import {compareInsensitive} from '@repo/musicbrainz-ext/compare';
 import {
@@ -11,9 +13,8 @@ import {
   SPECIAL_PURPOSE_ARTIST_IDS,
   TRANSLATOR_LINK_TYPE_ID,
 } from '@repo/musicbrainz-ext/constants';
-import {fetchJSON, tryFetchJSON} from '@repo/musicbrainz-ext/fetch';
 import {formatISWC} from '@repo/musicbrainz-ext/format-iswc';
-import {IswcLookupResultsT, WorkLookupResultT, WorkSearchResultsT} from '@repo/musicbrainz-ext/search-results';
+import {IswcLookupResultsT, WorkSearchResultsT} from '@repo/musicbrainz-ext/search-results';
 import {RecordingT, WorkT} from 'typedbrainz/types';
 
 const workCache = new Map<string, WorkT>();
@@ -26,18 +27,16 @@ export async function findWork(
 ): Promise<WorkT | null> {
   const match = await (async () => {
     for (const iswc of await workISWCs(track)) {
-      const byIswc = await tryFetchJSON<IswcLookupResultsT>(`/ws/2/iswc/${formatISWC(iswc)}?fmt=json`);
+      const byIswc = await tryApiGet<IswcLookupResultsT>(`iswc/${formatISWC(iswc)}`, {fmt: 'json'});
       if (byIswc && byIswc['work-count'] > 0) {
         return {workGid: byIswc.works[0]!.id, matchedByAuthor: false};
       }
     }
 
-    const byName = await fetchJSON<WorkSearchResultsT>(`/ws/2/work?query=work:"${trackName(track)}"&fmt=json`);
+    const byName = await apiGet<WorkSearchResultsT>('work', {query: `work:"${trackName(track)}"`, fmt: 'json'});
     if (byName.works.length === 0) return;
 
-    const candidates = await Promise.all(
-      byName.works.map(work => fetchJSON<WorkLookupResultT>(`/ws/2/work/${work.id}?inc=artist-rels&fmt=json`))
-    );
+    const candidates = await Promise.all(byName.works.map(work => apiLookup('work', work.id, {inc: ['artist-rels']})));
     const byAcumId = candidates.find(work =>
       work.attributes.some(attr => attr.type === 'ACUM ID' && attr.value === workId(track))
     );
@@ -58,7 +57,7 @@ export async function findWork(
     if (authorIds.size === 0) return;
 
     // Search results can include partial title matches. Verify the full title and artist relationship.
-    const matchesWorkNameAndAuthor = (work: WorkLookupResultT) => {
+    const matchesWorkNameAndAuthor = (work: Work<'artist-rels'>) => {
       const linkedArtistIds = new Set(
         work.relations?.flatMap(relation => (relation.artist ? [relation.artist.id] : []))
       );
@@ -75,7 +74,7 @@ export async function findWork(
 
   if (match) {
     const {workGid, matchedByAuthor} = match;
-    const work = await fetchJSON<WorkT>(`/ws/js/entity/${workGid}`);
+    const work = await apiGet<WorkT>(`/ws/js/entity/${workGid}`);
     if (matchedByAuthor && store) {
       store.add(new WorkNameMatchWarning({work, track, recording}, store));
     }

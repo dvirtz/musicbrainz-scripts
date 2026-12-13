@@ -1,18 +1,18 @@
-import {tryLookup} from '@repo/musicbrainz-ext/api-client';
-import {seedSubEvent} from '@repo/musicbrainz-ext/event-seed';
+import {tryApiLookup} from '@repo/musicbrainz-ext/api-client';
 import {
   EVENT_RELATION_INCLUDES,
   SERIES_RELATION_INCLUDES,
   SUB_EVENT_INCLUDES,
   type EventWithSubEvents,
 } from '@repo/musicbrainz-ext/event-api-types';
+import {seedSubEvent} from '@repo/musicbrainz-ext/event-seed';
 
 type EventRelation = EventWithSubEvents['relations'][number];
 
 export async function fetchEntityWithRelations(entityType: 'event' | 'series', gid: string) {
   return entityType === 'event'
-    ? await tryLookup('event', gid, {inc: EVENT_RELATION_INCLUDES})
-    : await tryLookup('series', gid, {inc: SERIES_RELATION_INCLUDES});
+    ? await tryApiLookup('event', gid, {inc: EVENT_RELATION_INCLUDES})
+    : await tryApiLookup('series', gid, {inc: SERIES_RELATION_INCLUDES});
 }
 
 export type ChildEventSummary = {
@@ -135,7 +135,7 @@ function parseChildEvents(relations: ReadonlyArray<EventRelation>): ChildEventSu
 }
 
 export async function fetchEventDetails(eventGid: string): Promise<EventDetails | null> {
-  const event = await tryLookup('event', eventGid, {inc: SUB_EVENT_INCLUDES});
+  const event = await tryApiLookup('event', eventGid, {inc: SUB_EVENT_INCLUDES});
   if (!event) {
     return null;
   }

@@ -1,9 +1,9 @@
 import {injectAddSubEventLink} from '#sidebar-link.ts';
 import {mountDeprecationBanner} from '@repo/common-ui/deprecation-banner';
-import {tryLookup} from '@repo/musicbrainz-ext/api-client';
+import {tryApiLookup} from '@repo/musicbrainz-ext/api-client';
+import {SUB_EVENT_INCLUDES} from '@repo/musicbrainz-ext/event-api-types';
 import {getEventGid} from '@repo/musicbrainz-ext/event-path';
 import {seedSubEvent} from '@repo/musicbrainz-ext/event-seed';
-import {SUB_EVENT_INCLUDES} from '@repo/musicbrainz-ext/event-api-types';
 
 async function main() {
   await mountDeprecationBanner({
@@ -17,7 +17,7 @@ async function main() {
     return;
   }
 
-  const event = await tryLookup('event', eventGid, {inc: SUB_EVENT_INCLUDES});
+  const event = await tryApiLookup('event', eventGid, {inc: SUB_EVENT_INCLUDES});
   if (!event) {
     return null;
   }

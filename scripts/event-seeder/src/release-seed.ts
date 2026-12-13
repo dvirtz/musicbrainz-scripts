@@ -1,4 +1,12 @@
 // cspell:words joinphrase
+import type {
+  ArtistCredit,
+  EntityWithMbid,
+  Recording,
+  Relationship,
+  Release,
+  RelInclude,
+} from '@dvirtz/musicbrainz/api-types';
 import {
   EVENT_CONDUCTOR_RELATIONSHIP_TYPE_ID,
   EVENT_ENGINEER_RELATIONSHIP_TYPE_ID,
@@ -19,17 +27,10 @@ import {
   RelationshipAttributeCatalog as AttributeCatalog,
   relationshipAttributeCatalog,
 } from '@repo/musicbrainz-ext/type-info';
-import {
-  MBArtistCredit as Credit,
-  MBEntityReference as Entity,
-  MBRelationship as Relation,
-  MBRelease as Release,
-  MBTrack as Track,
-} from '@repo/musicbrainz-ext/web-service-types';
 
 const PERFORMANCE_ROLES = new Set(['instrument', 'vocal', 'performer', 'orchestra', 'conductor']);
 
-export async function releaseSidebarLinks(release: Release): Promise<SidebarLink[]> {
+export async function releaseSidebarLinks(release: Parameters<typeof prepareSource>[0]): Promise<SidebarLink[]> {
   if (!isLiveRelease(release)) return [];
   const catalog = await relationshipAttributeCatalog();
   let seed: string;
@@ -55,11 +56,11 @@ export async function releaseSidebarLinks(release: Release): Promise<SidebarLink
   ];
 }
 
-function realArtist(entity: Entity) {
+function realArtist(entity: EntityWithMbid) {
   return !SPECIAL_PURPOSE_ARTIST_IDS.has(entity.id);
 }
 
-function artistRole(rel: Relation): number | undefined {
+function artistRole(rel: Relationship<'artist'>): number | undefined {
   if (rel.type?.includes('engineer')) return EVENT_ENGINEER_RELATIONSHIP_TYPE_ID;
   if (rel.type === 'conductor') return EVENT_CONDUCTOR_RELATIONSHIP_TYPE_ID;
   if (!PERFORMANCE_ROLES.has(rel.type ?? '')) return undefined;
@@ -69,14 +70,18 @@ function artistRole(rel: Relation): number | undefined {
     : EVENT_MAIN_PERFORMER_RELATIONSHIP_TYPE_ID;
 }
 
-function eventIds(relations: Relation[]) {
-  return new Set(relations.filter(rel => rel.type === 'recorded at' && rel.event).map(rel => rel.event!.id));
+function eventIds(relations: Release<RelInclude>['relations']) {
+  return new Set(
+    relations
+      .filter(rel => 'event' in rel)
+      .filter(rel => rel.type === 'recorded at')
+      .map(rel => rel.event.id)
+  );
 }
 
-function selectEvent(release: Release, tracks: Track[]) {
+function selectEvent(release: Release<RelInclude>, recordings: Recording<RelInclude>[]) {
   let candidates = eventIds(release.relations);
   if (!candidates.size) {
-    const recordings = [...new Map(tracks.map(track => [track.recording.id, track.recording])).values()];
     candidates = eventIds(recordings[0]!.relations ?? []);
     for (const recording of recordings.slice(1)) {
       const ids = eventIds(recording.relations ?? []);
@@ -97,7 +102,7 @@ function mergeDate(current: string | undefined, incoming: string | null | undefi
   return current.length >= incoming.length ? current : incoming;
 }
 
-function setlistCredits(credits: Credit[]): SetlistCredit[] {
+function setlistCredits(credits: ArtistCredit[]): SetlistCredit[] {
   return credits
     .filter(credit => realArtist(credit.artist))
     .map((credit, index, all) => ({
@@ -107,19 +112,20 @@ function setlistCredits(credits: Credit[]): SetlistCredit[] {
     }));
 }
 
-function buildSetlist(release: Release, tracks: Track[]) {
+function buildSetlist({release, tracks}: SeedSource) {
   const entries = tracks.map(track => {
     const item = createSetlistItem(
       track.title,
       setlistCredits(track['artist-credit'] ?? track.recording['artist-credit'] ?? release['artist-credit'])
     );
     const works = (track.recording.relations ?? [])
-      .filter(rel => rel.type === 'performance' && rel.work)
+      .filter(rel => 'work' in rel)
+      .filter(rel => rel.type === 'performance')
       .sort((a, b) => (a['ordering-key'] ?? 0) - (b['ordering-key'] ?? 0));
     if (works.length)
       item.works = works.map((rel, index) => ({
-        mbid: rel.work!.id,
-        name: rel.work!.title ?? rel.work!.name ?? track.title,
+        mbid: rel.work.id,
+        name: rel.work.title ?? track.title,
         joinPhrase: index === works.length - 1 ? '' : ' / ',
       }));
     return item;
@@ -127,27 +133,29 @@ function buildSetlist(release: Release, tracks: Track[]) {
   return serializeSetlist({entries, original: '', baseline: ''});
 }
 
-function isLiveRelease(release: Pick<Release, 'release-group'>) {
+function isLiveRelease(release: Release<'release-groups'>) {
   return release['release-group']?.['secondary-types']?.includes('Live') === true;
 }
 
-function prepareSource(release: Release) {
+function prepareSource(
+  release: Release<RelInclude | 'release-groups' | 'recordings' | 'artist-credits' | 'recording-level-rels'>
+) {
   if (!isLiveRelease(release)) throw new Error('Event Seeder only supports live releases.');
   const tracks = [...release.media]
     .sort((a, b) => a.position - b.position)
-    .flatMap(medium => [...medium.tracks].sort((a, b) => a.position - b.position));
+    .flatMap(medium => [...(medium.tracks ?? [])].sort((a, b) => a.position - b.position));
   if (!tracks.length) throw new Error('This release has no recordings.');
   if (tracks.some(track => !track.recording?.id))
     throw new Error('The release contains a track without recording data.');
-  const eventId = selectEvent(release, tracks);
   const recordings = [...new Map(tracks.map(track => [track.recording.id, track.recording])).values()];
+  const eventId = selectEvent(release, recordings);
   const relations = [...release.relations, ...recordings.flatMap(recording => recording.relations ?? [])];
-  const locations = relations.filter(
-    rel => (rel.type === 'recorded at' && rel.place) || (rel.type === 'recorded in' && rel.area)
-  );
-  if (new Set(locations.filter(rel => rel.place).map(rel => rel.place!.id)).size > 1)
+  const locations = relations
+    .filter(rel => 'place' in rel || 'area' in rel)
+    .filter(rel => (rel.type === 'recorded at' && 'place' in rel) || (rel.type === 'recorded in' && 'area' in rel));
+  if (new Set(locations.filter(rel => 'place' in rel).map(rel => rel.place.id)).size > 1)
     throw new Error('The source names multiple recording venues. Resolve the venue conflict first.');
-  if (new Set(locations.filter(rel => rel.area).map(rel => rel.area!.id)).size > 1)
+  if (new Set(locations.filter(rel => 'area' in rel).map(rel => rel.area.id)).size > 1)
     throw new Error('The source names multiple recording areas. Resolve the location conflict first.');
   return {release, tracks, eventId, recordings, relations, locations};
 }
@@ -159,9 +167,9 @@ function eventDates({relations, locations}: SeedSource) {
   let end: string | undefined;
   for (const rel of relations) {
     if (
-      !locations.includes(rel) &&
-      !(rel.work && rel.type === 'performance') &&
-      !(rel.artist && (PERFORMANCE_ROLES.has(rel.type ?? '') || rel.type === 'recording'))
+      !locations.some(location => location === rel) &&
+      !('work' in rel && rel.type === 'performance') &&
+      !('artist' in rel && (PERFORMANCE_ROLES.has(rel.type ?? '') || rel.type === 'recording'))
     )
       continue;
     begin = mergeDate(begin, rel.begin);
@@ -178,13 +186,13 @@ function eventDates({relations, locations}: SeedSource) {
 
 function eventName({release, eventId, locations}: SeedSource) {
   if (eventId) return undefined;
-  const place = locations.find(rel => rel.place);
+  const place = locations.find(rel => 'place' in rel);
   const artist = release['artist-credit']
     .filter(credit => realArtist(credit.artist))
     .map(credit => `${credit.name ?? credit.artist.name ?? ''}${credit.joinphrase ?? ''}`)
     .join('')
     .trim();
-  return place && artist ? `${artist} at ${place['target-credit'] || place.place!.name}` : release.title;
+  return place && artist ? `${artist} at ${place['target-credit'] || place.place.name}` : release.title;
 }
 
 function eventRelationships(
@@ -193,7 +201,7 @@ function eventRelationships(
 ) {
   const relationships: Array<Parameters<EventForm['relationship']>> = [];
   const seeded = new Set<string>();
-  function add(type: number, target: Entity, rel?: Relation, backward = false) {
+  function add(type: number, target: EntityWithMbid, rel?: Partial<Relationship>, backward = false) {
     const attributes = Object.entries(rel?.['attribute-ids'] ?? {})
       .filter(([, gid]) => catalog.get(type)?.has(gid))
       .map(([name, gid]) => ({type: gid, textValue: rel?.['attribute-values']?.[name]}));
@@ -222,13 +230,13 @@ function eventRelationships(
     }
   }
   for (const rel of relations) {
-    if (locations.includes(rel))
+    if (locations.some(location => location === rel) && ('place' in rel || 'area' in rel))
       add(
-        rel.place ? EVENT_HELD_AT_RELATIONSHIP_TYPE_ID : EVENT_HELD_IN_RELATIONSHIP_TYPE_ID,
-        (rel.place ?? rel.area)!,
+        'place' in rel ? EVENT_HELD_AT_RELATIONSHIP_TYPE_ID : EVENT_HELD_IN_RELATIONSHIP_TYPE_ID,
+        'place' in rel ? rel.place : rel.area,
         rel
       );
-    if (!rel.artist || !realArtist(rel.artist)) continue;
+    if (!('artist' in rel) || !realArtist(rel.artist)) continue;
     const role = artistRole(rel);
     if (role) add(role, rel.artist, rel, true);
   }
@@ -236,10 +244,14 @@ function eventRelationships(
   return relationships;
 }
 
-function buildEventSeed(release: Release, editNote: string, catalog: AttributeCatalog = new Map()): string {
+function buildEventSeed(
+  release: Parameters<typeof prepareSource>[0],
+  editNote: string,
+  catalog: AttributeCatalog = new Map()
+): string {
   const source = prepareSource(release);
   return new EventForm()
-    .setlist(buildSetlist(release, source.tracks))
+    .setlist(buildSetlist(source))
     .editNote(editNote)
     .name(eventName(source))
     .typeId(source.eventId ? undefined : 1)

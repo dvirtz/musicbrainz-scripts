@@ -24,6 +24,7 @@
     "vite": "*"
   },
   "dependencies": {
+    "@dvirtz/musicbrainz": "npm:@jsr/dvirtz__musicbrainz@0.4.4",
     "@kobalte/core": "*",
     "@repo/common-types": "workspace:^",
     "@repo/common-ui": "workspace:^",
