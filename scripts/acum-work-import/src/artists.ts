@@ -7,8 +7,8 @@ import {
   TRANSLATOR_LINK_TYPE_ID,
   WRITER_LINK_TYPE_ID,
 } from '@repo/musicbrainz-ext/constants';
-import {tryFetchJSON} from '@repo/musicbrainz-ext/fetch';
-import {ArtistSearchResultsT, UrlRelsSearchResultsT} from '@repo/musicbrainz-ext/search-results';
+import {ArtistSearchResultsT} from '@repo/musicbrainz-ext/search-results';
+import {tryApiGet, tryLookupByUrl} from '@repo/musicbrainz-ext/api-client';
 import {ArtistT} from 'typedbrainz/types';
 
 export type ArtistLinkTypeID =
@@ -52,29 +52,35 @@ async function findArtist(ipBaseNumber: IPBaseNumber, creators: Creators | undef
       match = 'missing';
       return null;
     }
-    const byIpi = await tryFetchJSON<ArtistSearchResultsT>(`/ws/2/artist?query=ipi:${creator.number}&limit=1&fmt=json`);
+    const byIpi = await tryApiGet<ArtistSearchResultsT>('artist', {
+      query: `ipi:${creator.number}`,
+      limit: 1,
+      fmt: 'json',
+    });
     if (byIpi && byIpi.artists.length > 0) {
       return byIpi.artists[0]!.id;
     }
 
-    const byLink = await tryFetchJSON<UrlRelsSearchResultsT<'artist'>>(
-      `/ws/2/url?resource=${creatorUrl(creator.creatorIpBaseNumber)}&inc=artist-rels&fmt=json`
-    );
+    const byLink = await tryLookupByUrl(new URL(creatorUrl(creator.creatorIpBaseNumber)), {inc: ['artist-rels']});
     if (byLink && byLink.relations.length > 0 && byLink.relations[0]!.artist.id) {
       return byLink.relations[0]!.artist.id;
     }
 
-    const byName = await tryFetchJSON<ArtistSearchResultsT>(
-      `/ws/2/artist?query=name:(${creator.creatorHebName} OR ${creator.creatorEngName})&limit=1&fmt=json`
-    );
+    const byName = await tryApiGet<ArtistSearchResultsT>('artist', {
+      query: `name:(${creator.creatorHebName} OR ${creator.creatorEngName})`,
+      limit: 1,
+      fmt: 'json',
+    });
     if (byName && byName.artists.length > 0 && nameMatch(creator, byName.artists[0]!.name)) {
       match = {type: 'name', id: byName.artists[0]!.id, name: byName.artists[0]!.name};
       return byName.artists[0]!.id;
     }
 
-    const byAlias = await tryFetchJSON<ArtistSearchResultsT>(
-      `/ws/2/artist?query=alias:(${creator.creatorHebName} OR ${creator.creatorEngName})&limit=1&fmt=json`
-    );
+    const byAlias = await tryApiGet<ArtistSearchResultsT>('artist', {
+      query: `alias:(${creator.creatorHebName} OR ${creator.creatorEngName})`,
+      limit: 1,
+      fmt: 'json',
+    });
     if (
       byAlias &&
       byAlias.artists.length > 0 &&
@@ -89,7 +95,7 @@ async function findArtist(ipBaseNumber: IPBaseNumber, creators: Creators | undef
   })();
 
   if (artistMBID) {
-    const artist = await tryFetchJSON<ArtistT>(`/ws/js/entity/${artistMBID}`);
+    const artist = await tryApiGet<ArtistT>(`/ws/js/entity/${artistMBID}`);
     return {artist, match};
   }
 

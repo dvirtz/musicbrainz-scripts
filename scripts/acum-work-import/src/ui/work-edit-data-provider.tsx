@@ -2,7 +2,6 @@ import {WorkEditData, workEditDataEqual} from '#work-edit-data.ts';
 import {createWork} from '#works.ts';
 import {assertMBTree, assertRelationshipEditor} from '@repo/musicbrainz-ext/asserts';
 import {buildOptionList, buildOptionListFromKeys} from '@repo/musicbrainz-ext/build-options-list';
-import {urlFromMbid} from '@repo/musicbrainz-ext/edits';
 import {findTargetTypeGroups, iterateRelationshipsInTargetTypeGroup} from '@repo/musicbrainz-ext/type-group';
 import {WorkAttributeTypeAllowedValueT} from '@repo/musicbrainz-ext/type-info';
 import {createContext, createSignal, ParentProps, useContext} from 'solid-js';
@@ -148,7 +147,7 @@ function makeWorkEditDataContext(
   return {
     savedEditData,
     isModified: () => !workEditDataEqual(originalEditData(), savedEditData()),
-    submitUrl: () => (work.gid ? urlFromMbid('work', work.gid) : '/work/create'),
+    submitUrl: () => (work.gid ? `/work/${work.gid}/edit` : '/work/create'),
     saveEditData: (editData: WorkEditData) => {
       const next = sanitizeEditData(editData);
       setSavedEditData(next);

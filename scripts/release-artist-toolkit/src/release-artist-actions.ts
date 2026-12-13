@@ -1,5 +1,5 @@
 import {addEditNote} from '@repo/musicbrainz-ext/edit-note';
-import {fetchJSON} from '@repo/musicbrainz-ext/fetch';
+import {apiGet} from '@repo/musicbrainz-ext/api-client';
 import {getRelease} from '@repo/musicbrainz-ext/release-editor';
 import {ArtistCreditT, ArtistT} from 'typedbrainz/types';
 
@@ -32,7 +32,7 @@ export function resetAllArtistCreditsToDefault() {
 }
 
 async function fetchArtist(mbid: string) {
-  return await fetchJSON<ArtistT>(`/ws/js/entity/${mbid}`);
+  return await apiGet<ArtistT>(`/ws/js/entity/${mbid}`);
 }
 
 async function cloneArtistCredit(artistCredit: ArtistCreditT): Promise<ArtistCreditT> {

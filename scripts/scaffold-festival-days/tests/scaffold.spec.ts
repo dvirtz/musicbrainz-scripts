@@ -995,4 +995,39 @@ test.describe('scaffold festival days', () => {
 
     await routeState.unroute();
   });
+
+  test('retries event creation after a temporary service failure', async ({
+    page,
+    userscriptPage,
+    musicbrainzPage,
+    testFestivalEvent,
+    testPlaces,
+  }) => {
+    test.setTimeout(90000);
+    const routeState = await setupScaffoldRoutes({userscriptPage, testFestivalEvent, testPlaces});
+    let failedRequests = 0;
+    const unrouteFailure = await userscriptPage.route(
+      url => url.pathname === '/event/create' && failedRequests === 0,
+      route => {
+        failedRequests += 1;
+        return route.fulfill({status: 503, contentType: 'text/html', body: '<h1>Service unavailable</h1>'});
+      }
+    );
+    await musicbrainzPage.userscriptPage.goto(`/event/${testFestivalEvent.gid}`);
+    await expect(page.getByRole('group', {name: 'dvirtz MusicBrainz scripts'})).toBeAttached();
+    for (const checkbox of await page.getByRole('checkbox').all()) {
+      await checkbox.check();
+    }
+    await confirmScaffoldAction(page);
+    await expectScaffoldComplete(page);
+
+    expect(failedRequests).toBe(1);
+    const expectedDayNames = testFestivalEvent.getDates().map((_, index) => `${TEST_FESTIVAL_NAME}, Day ${index + 1}`);
+    expect(routeState.createdEvents.filter(event => event.placeId === null).map(event => event.name)).toEqual(
+      expectedDayNames
+    );
+    expect(routeState.createdEvents).toHaveLength(expectedDayNames.length * (testPlaces.getAll().length + 1));
+    await unrouteFailure();
+    await routeState.unroute();
+  });
 });

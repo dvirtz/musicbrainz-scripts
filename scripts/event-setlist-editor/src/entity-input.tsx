@@ -1,8 +1,9 @@
 import classes from '#editor.module.css';
 import {WorkSearchDetails, WorkSearchLanguage} from '#work-search-details.tsx';
 import {prioritizePerformedWorks, searchWorks, WorkSearchResult} from '#work-search.ts';
+import {apiGet, apiLookup} from '@repo/musicbrainz-ext/api-client';
+import type {ArtistSearchResultsT} from '@repo/musicbrainz-ext/search-results';
 import {MBID_REGEXP} from '@repo/musicbrainz-ext/constants';
-import {fetchJSON} from '@repo/musicbrainz-ext/fetch';
 import {SetlistEntity} from '@repo/musicbrainz-ext/setlist';
 import {createEffect, createSignal, createUniqueId, For, on, onCleanup, Show} from 'solid-js';
 
@@ -17,7 +18,7 @@ export function EntityInput(props: {
   preserveLinkOnInput?: boolean;
   onChange: (entity: SetlistEntity) => void;
 }) {
-  const [results, setResults] = createSignal<SearchEntity[]>([]);
+  const [results, setResults] = createSignal<readonly SearchEntity[]>([]);
   const [error, setError] = createSignal('');
   const [busy, setBusy] = createSignal(false);
   const [activeResult, setActiveResult] = createSignal(-1);
@@ -54,24 +55,26 @@ export function EntityInput(props: {
     setActiveResult(-1);
     try {
       const id = query.match(new RegExp(`^(?:https?://[^/]+/${props.type}/)?(${MBID_REGEXP.source})/?$`, 'i'))?.[1];
-      let found: SearchEntity[];
-      if (props.type === 'work') {
-        found = prioritizePerformedWorks(await searchWorks(query, id), props.linkedArtistNames ?? []).map(work => ({
-          id: work.gid,
-          name: work.name,
-          disambiguation: [work.primaryAlias !== work.name ? work.primaryAlias : '', work.comment]
-            .filter(Boolean)
-            .join(', '),
-          work,
-        }));
-      } else {
-        const params = new URLSearchParams({fmt: 'json', ...(id ? {} : {query, limit: '10'})});
-        const response = await fetchJSON<SearchEntity & {artists?: SearchEntity[]}>(
-          `${location.origin}/ws/2/artist/${id ?? ''}?${params}`,
-          {signal: AbortSignal.timeout(15000)}
-        );
-        found = id ? [response] : (response.artists ?? []);
-      }
+      const found = await (async (): Promise<readonly SearchEntity[]> => {
+        if (props.type === 'work') {
+          return prioritizePerformedWorks(await searchWorks(query, id), props.linkedArtistNames ?? []).map(work => ({
+            id: work.gid,
+            name: work.name,
+            disambiguation: [work.primaryAlias !== work.name ? work.primaryAlias : '', work.comment]
+              .filter(Boolean)
+              .join(', '),
+            work,
+          }));
+        } else {
+          const signal = AbortSignal.timeout(15000);
+          if (id) {
+            return [await apiLookup('artist', id, {signal})];
+          } else {
+            const {artists} = await apiGet<ArtistSearchResultsT>('artist/', {fmt: 'json', query, limit: 10}, signal);
+            return artists;
+          }
+        }
+      })();
       if (currentRequest !== requestNumber) return;
       setResults(found);
       if (!found.length) setError('No results. You can keep this text unlinked.');

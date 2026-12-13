@@ -1116,6 +1116,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@dvirtz/acum-work-import@workspace:scripts/acum-work-import"
   dependencies:
+    "@dvirtz/musicbrainz": "npm:@jsr/dvirtz__musicbrainz@0.4.4"
     "@kobalte/core": "npm:*"
     "@playwright/test": "npm:*"
     "@repo/common": "workspace:*"
@@ -1164,6 +1165,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@dvirtz/event-seeder@workspace:scripts/event-seeder"
   dependencies:
+    "@dvirtz/musicbrainz": "npm:@jsr/dvirtz__musicbrainz@0.4.4"
     "@playwright/test": "npm:*"
     "@repo/common-types": "workspace:*"
     "@repo/fetch": "workspace:*"
@@ -1289,14 +1291,14 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@dvirtz/musicbrainz@npm:@jsr/dvirtz__musicbrainz@0.4.3":
-  version: 0.4.3
-  resolution: "@jsr/dvirtz__musicbrainz@npm:0.4.3::__archiveUrl=https%3A%2F%2Fnpm.jsr.io%2F~%2F11%2F%40jsr%2Fdvirtz__musicbrainz%2F0.4.3.tgz"
+"@dvirtz/musicbrainz@npm:@jsr/dvirtz__musicbrainz@0.4.4":
+  version: 0.4.4
+  resolution: "@jsr/dvirtz__musicbrainz@npm:0.4.4::__archiveUrl=https%3A%2F%2Fnpm.jsr.io%2F~%2F11%2F%40jsr%2Fdvirtz__musicbrainz%2F0.4.4.tgz"
   dependencies:
     "@jsr/std__assert": "npm:^1.0.0"
     "@jsr/std__async": "npm:^1.0.0"
     "@jsr/std__uuid": "npm:^1.0.0"
-  checksum: 10c0/785bd26d31ffeaf6057335c953c73885f804258deb59fd0bd8e216a4651fa02b4f212791a3e93d2d8be8d5c097fc89566c05329d1320638ab663a15b87c72dd4
+  checksum: 10c0/cb915b0ece5114493e12e7ec02efc681ce49e1f7e60324d95a66a1c8fd50c1c7fd71cdd5b1ea269e4da8567778834ffdcb3c976ffc3f13b202f19ff8c9fbe4af
   languageName: node
   linkType: hard
 
@@ -1304,6 +1306,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@dvirtz/release-artist-toolkit@workspace:scripts/release-artist-toolkit"
   dependencies:
+    "@dvirtz/musicbrainz": "npm:@jsr/dvirtz__musicbrainz@0.4.4"
     "@kobalte/core": "npm:*"
     "@playwright/test": "npm:*"
     "@repo/common-types": "workspace:^"
@@ -1345,12 +1348,11 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@dvirtz/scaffold-festival-days@workspace:scripts/scaffold-festival-days"
   dependencies:
-    "@dvirtz/musicbrainz": "npm:@jsr/dvirtz__musicbrainz@0.4.3"
+    "@dvirtz/musicbrainz": "npm:@jsr/dvirtz__musicbrainz@0.4.4"
     "@kobalte/core": "npm:*"
     "@playwright/test": "npm:*"
     "@repo/common-types": "workspace:*"
     "@repo/common-ui": "workspace:*"
-    "@repo/fetch": "workspace:*"
     "@repo/musicbrainz-ext": "workspace:*"
     "@repo/rxjs-ext": "workspace:*"
     "@repo/test-support": "workspace:*"
@@ -2810,9 +2812,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@repo/musicbrainz-ext@workspace:lib/musicbrainz-ext"
   dependencies:
-    "@dvirtz/musicbrainz": "npm:@jsr/dvirtz__musicbrainz@0.4.3"
+    "@dvirtz/musicbrainz": "npm:@jsr/dvirtz__musicbrainz@0.4.4"
     "@repo/common-types": "workspace:*"
-    "@repo/fetch": "workspace:*"
     "@repo/typescript-config": "workspace:*"
     dedent: "npm:*"
     eslint: "npm:*"

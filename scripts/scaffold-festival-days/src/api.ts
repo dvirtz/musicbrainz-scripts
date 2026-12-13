@@ -1,15 +1,14 @@
 import type {EventWithSubEvents, MBPlace} from '#types.ts';
 import type {MinimalPlace} from '@dvirtz/musicbrainz/api-types';
-import {fetchResponse} from '@repo/fetch/fetch';
-import {apiClient, tryApiRequest, tryLookup} from '@repo/musicbrainz-ext/api-client';
+import {apiRequest, tryApiGet, tryApiLookup} from '@repo/musicbrainz-ext/api-client';
 import {
   EVENT_HELD_AT_RELATIONSHIP_TYPE_ID,
   EVENT_PART_OF_RELATIONSHIP_TYPE_ID,
   MBID_REGEXP,
   PLACE_PART_OF_RELATIONSHIP_TYPE_ID,
 } from '@repo/musicbrainz-ext/constants';
-import {EventForm} from '@repo/musicbrainz-ext/event-form';
 import {SUB_EVENT_INCLUDES} from '@repo/musicbrainz-ext/event-api-types';
+import {EventForm} from '@repo/musicbrainz-ext/event-form';
 import {linkTypeGid} from '@repo/musicbrainz-ext/type-info';
 import PLazy from 'p-lazy';
 import {filter, firstValueFrom, from, map, mergeAll, mergeMap, Observable, startWith, toArray} from 'rxjs';
@@ -24,11 +23,11 @@ type MBPlaceSearchResponse = {
 };
 
 export async function fetchEvent(eventGid: string): Promise<EventWithSubEvents | null> {
-  return await tryLookup('event', eventGid, {inc: SUB_EVENT_INCLUDES});
+  return await tryApiLookup('event', eventGid, {inc: SUB_EVENT_INCLUDES});
 }
 
 async function getSubPlaces(place: MBPlace): Promise<Observable<MBPlace>> {
-  const response = await tryLookup('place', place.id, {inc: ['place-rels']});
+  const response = await tryApiLookup('place', place.id, {inc: ['place-rels']});
 
   const partOfId = await partOfTypeGid;
 
@@ -72,7 +71,7 @@ export function extractPlaceGid(input: string): string | null {
 }
 
 export async function fetchPlaceByGid(placeGid: string): Promise<MBPlace | null> {
-  return await tryLookup('place', placeGid);
+  return await tryApiLookup('place', placeGid);
 }
 
 export async function searchPlaces(query: string): Promise<MBPlace[]> {
@@ -81,11 +80,11 @@ export async function searchPlaces(query: string): Promise<MBPlace[]> {
     return [];
   }
 
-  const response = await tryApiRequest(
-    // Search has no dedicated typed method in musicbrainz-ts yet.
-    () => apiClient.get('place', {query: trimmedQuery, fmt: 'json', limit: 10}) as Promise<MBPlaceSearchResponse>,
-    'place search'
-  );
+  const response = await tryApiGet<MBPlaceSearchResponse>('place', {
+    query: trimmedQuery,
+    fmt: 'json',
+    limit: 10,
+  });
 
   return response?.places ?? [];
 }
@@ -145,7 +144,7 @@ export async function createSubEvent(
   }
 
   try {
-    const response = await fetchResponse('/event/create', {
+    const response = await apiRequest('/event/create', {
       method: 'POST',
       body: formData.build(),
     });

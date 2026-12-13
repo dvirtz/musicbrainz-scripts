@@ -1,5 +1,6 @@
 import {expect} from '@playwright/test';
-import {MBRelease} from '@repo/musicbrainz-ext/web-service-types';
+import type {Release} from '@dvirtz/musicbrainz/api-types';
+import type {releaseSidebarLinks} from '#release-seed.ts';
 import {test as base} from '@repo/test-support/musicbrainz-test';
 import {UserscriptPage} from '@repo/test-support/userscript-page';
 
@@ -15,7 +16,7 @@ class ReleaseEventPage {
     return this.page.locator('textarea[name="edit-event.setlist"]');
   }
 
-  async openRelease(id: string): Promise<MBRelease> {
+  async openRelease(id: string) {
     const response = this.page.waitForResponse(response => {
       const url = new URL(response.url());
       return (
@@ -25,7 +26,7 @@ class ReleaseEventPage {
       );
     });
     await this.userscriptPage.goto(`/release/${id}`);
-    const source = (await (await response).json()) as MBRelease;
+    const source = (await (await response).json()) as Parameters<typeof releaseSidebarLinks>[0];
     await expect(this.page.getByText('Create or update event')).toBeVisible();
     return source;
   }
@@ -51,16 +52,16 @@ class ReleaseEventPage {
     expect(songs[count - 1]).toContain(lastWork);
   }
 
-  async expectRecordingLinks(source: MBRelease, params: URLSearchParams, count: number) {
-    const ids = [...new Set(source.media.flatMap(medium => medium.tracks.map(track => track.recording.id)))];
+  async expectRecordingLinks(source: Release<'recordings'>, params: URLSearchParams, count: number) {
+    const ids = [...new Set(source.media.flatMap(medium => (medium.tracks ?? []).map(track => track.recording.id)))];
     const seeded = [...params]
       .filter(([key, value]) => /^rels\.\d+\.type$/.test(key) && value === '809')
       .map(([key]) => params.get(key.replace(/\.type$/, '.target')));
     expect(ids).toHaveLength(count);
     expect(seeded.sort()).toEqual(ids.sort());
     await this.page.getByRole('link', {name: `See all ${count} relationships`, exact: true}).click();
-    const first = source.media[0]!.tracks[0]!.recording;
-    await expect(this.page.getByRole('link', {name: first.title!, exact: true})).toBeVisible();
+    const first = source.media[0]!.tracks![0]!.recording;
+    await expect(this.page.getByRole('link', {name: first.title, exact: true})).toBeVisible();
     const links = await this.page.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('href')));
     expect(links).toEqual(expect.arrayContaining(ids.map(id => `/recording/${id}`)));
     await expect(this.page.getByRole('link', {name: source.title, exact: true})).toHaveCount(0);
