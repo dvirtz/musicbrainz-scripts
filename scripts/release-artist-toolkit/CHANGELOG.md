@@ -1,3 +1,7 @@
+## @dvirtz/release-artist-toolkit-v1.1.3-beta.1 (2026-12-13)
+
+* refactor: use musicbrainz-ts for all scripts ([54e5152](https://github.com/dvirtz/musicbrainz-scripts/commit/54e5152))
+
 ## @dvirtz/release-artist-toolkit-v1.1.2 (2026-08-31)
 
 * fix(release-artist-toolkit): make sure copied artists are loaded ([8d61080](https://github.com/dvirtz/musicbrainz-scripts/commit/8d61080))
