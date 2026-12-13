@@ -1,3 +1,7 @@
+## @dvirtz/expand-events-v1.2.1-beta.2 (2026-12-13)
+
+* refactor: use musicbrainz-ts for all scripts ([54e5152](https://github.com/dvirtz/musicbrainz-scripts/commit/54e5152))
+
 ## @dvirtz/expand-events-v1.2.1-beta.1 (2026-12-05)
 
 * fix(expand-events): cancel pending expansion when collapsing all ([f096f2d](https://github.com/dvirtz/musicbrainz-scripts/commit/f096f2d))
