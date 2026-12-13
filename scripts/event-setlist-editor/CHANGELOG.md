@@ -1,3 +1,7 @@
+## @dvirtz/event-setlist-editor-v1.0.1-beta.1 (2026-12-13)
+
+* refactor: use musicbrainz-ts for all scripts ([54e5152](https://github.com/dvirtz/musicbrainz-scripts/commit/54e5152))
+
 ## @dvirtz/event-setlist-editor-v1.0.0 (2026-10-13)
 
 * feat(event-setlist-editor): add tracklist-style event setlist editor ([8261569](https://github.com/dvirtz/musicbrainz-scripts/commit/8261569))
