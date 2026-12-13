@@ -1,3 +1,10 @@
+## @dvirtz/acum-work-import-v1.24.1-beta.1 (2026-12-13)
+
+* test: add diagnostic edit notes to test fixtures ([fbce4cc](https://github.com/dvirtz/musicbrainz-scripts/commit/fbce4cc))
+* test: refresh ACUM recordings and omit recovered 503 responses ([6705272](https://github.com/dvirtz/musicbrainz-scripts/commit/6705272))
+* test: reuse fixture entities through direct search ([8debc57](https://github.com/dvirtz/musicbrainz-scripts/commit/8debc57))
+* refactor: use musicbrainz-ts for all scripts ([54e5152](https://github.com/dvirtz/musicbrainz-scripts/commit/54e5152))
+
 ## @dvirtz/acum-work-import-v1.24.0 (2026-12-02)
 
 * fix(acum-work-import): avoid adding duplicate URLs ([a87a479](https://github.com/dvirtz/musicbrainz-scripts/commit/a87a479))
