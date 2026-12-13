@@ -1,3 +1,7 @@
+## @dvirtz/setlistfm-musicbrainz-import-v1.9.1-beta.1 (2026-12-13)
+
+* refactor: use musicbrainz-ts for all scripts ([54e5152](https://github.com/dvirtz/musicbrainz-scripts/commit/54e5152))
+
 ## @dvirtz/setlistfm-musicbrainz-import-v1.9.0 (2026-07-30)
 
 * feat(event-seeder): seed event from event series ([af13bc9](https://github.com/dvirtz/musicbrainz-scripts/commit/af13bc9))
