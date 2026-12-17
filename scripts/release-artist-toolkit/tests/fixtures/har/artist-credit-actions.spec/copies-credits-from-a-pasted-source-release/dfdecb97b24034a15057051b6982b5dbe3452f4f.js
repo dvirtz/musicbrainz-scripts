@@ -1,0 +1,2 @@
+(self.webpackChunkmusicbrainz_server=self.webpackChunkmusicbrainz_server||[]).push([[6416],{"bXpfDW+"(e,s,_){_.p=window.__MB__.DBDefs.STATIC_RESOURCES_LOCATION+"/"}},e=>{e("bXpfDW+")}]);
+//# sourceMappingURL=public-path-84774e2.js.map
