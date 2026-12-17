@@ -11,7 +11,7 @@ import {
   getTargetMediums,
   SourceTrackArtistCredit,
 } from '#release-artist-actions.ts';
-import {joinArtistCredit} from '@dvirtz/musicbrainz/utils/artist';
+import {joinArtistCredit} from '@repo/musicbrainz-ext/artist-credit';
 import {Button} from '@kobalte/core/button';
 import {Dialog} from '@kobalte/core/dialog';
 import {createEffect, createSignal, For} from 'solid-js';

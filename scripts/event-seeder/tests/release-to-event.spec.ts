@@ -1,7 +1,7 @@
 // cspell:words Mando Diao
 import {test} from '#tests/fixtures/release-event-page.ts';
 import {expect} from '@playwright/test';
-import type {Event} from '@dvirtz/musicbrainz/api-types';
+import type {Event} from '@repo/musicbrainz-api/lookup';
 
 const MANDO_DIAO_RELEASE = '4d2865b4-b1a9-4bb7-920e-0ad3a06d9426';
 const MANDO_DIAO_EVENT = '836117c8-4737-42f6-ae9a-ff531e497f9e';

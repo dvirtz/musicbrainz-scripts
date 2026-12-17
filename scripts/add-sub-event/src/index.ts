@@ -1,6 +1,6 @@
 import {injectAddSubEventLink} from '#sidebar-link.ts';
 import {mountDeprecationBanner} from '@repo/common-ui/deprecation-banner';
-import {tryApiLookup} from '@repo/musicbrainz-ext/api-client';
+import {tryApiLookup} from '@repo/musicbrainz-api/lookup';
 import {SUB_EVENT_INCLUDES} from '@repo/musicbrainz-ext/event-api-types';
 import {getEventGid} from '@repo/musicbrainz-ext/event-path';
 import {seedSubEvent} from '@repo/musicbrainz-ext/event-seed';

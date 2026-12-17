@@ -1,10 +1,12 @@
+import {search} from '@repo/musicbrainz-api/search';
 import {trackName, WorkBean, workId, workISWCs} from '#acum.ts';
 import {ArtistLookupCache, findArtistCached} from '#artists.ts';
 import {shouldSearchWorks} from '#ui/settings.tsx';
 import {WorkNameMatchWarning} from '#ui/work-data-warnings.tsx';
 import type {WarningStore} from '#warning-store.ts';
-import {Work} from '@dvirtz/musicbrainz';
-import {apiGet, apiLookup, tryApiGet} from '@repo/musicbrainz-ext/api-client';
+import {Work} from '@repo/musicbrainz-api/lookup';
+import {apiLookup} from '@repo/musicbrainz-api/lookup';
+import {getJsEntity} from '@repo/musicbrainz-api/internal';
 import {assertMB} from '@repo/musicbrainz-ext/asserts';
 import {compareInsensitive} from '@repo/musicbrainz-ext/compare';
 import {
@@ -14,7 +16,7 @@ import {
   TRANSLATOR_LINK_TYPE_ID,
 } from '@repo/musicbrainz-ext/constants';
 import {formatISWC} from '@repo/musicbrainz-ext/format-iswc';
-import {IswcLookupResultsT, WorkSearchResultsT} from '@repo/musicbrainz-ext/search-results';
+import {tryLookupIswc} from '@repo/musicbrainz-api/lookup';
 import {RecordingT, WorkT} from 'typedbrainz/types';
 
 const workCache = new Map<string, WorkT>();
@@ -27,13 +29,13 @@ export async function findWork(
 ): Promise<WorkT | null> {
   const match = await (async () => {
     for (const iswc of await workISWCs(track)) {
-      const byIswc = await tryApiGet<IswcLookupResultsT>(`iswc/${formatISWC(iswc)}`, {fmt: 'json'});
+      const byIswc = await tryLookupIswc(formatISWC(iswc));
       if (byIswc && byIswc['work-count'] > 0) {
         return {workGid: byIswc.works[0]!.id, matchedByAuthor: false};
       }
     }
 
-    const byName = await apiGet<WorkSearchResultsT>('work', {query: `work:"${trackName(track)}"`, fmt: 'json'});
+    const byName = await search('work', {query: `work:"${trackName(track)}"`});
     if (byName.works.length === 0) return;
 
     const candidates = await Promise.all(byName.works.map(work => apiLookup('work', work.id, {inc: ['artist-rels']})));
@@ -74,7 +76,7 @@ export async function findWork(
 
   if (match) {
     const {workGid, matchedByAuthor} = match;
-    const work = await apiGet<WorkT>(`/ws/js/entity/${workGid}`);
+    const work = await getJsEntity<WorkT>(workGid);
     if (matchedByAuthor && store) {
       store.add(new WorkNameMatchWarning({work, track, recording}, store));
     }

@@ -1,7 +1,10 @@
-import type {Release} from '@dvirtz/musicbrainz/api-types';
+import type {Release} from '@repo/musicbrainz-api/lookup';
 
 import {SourceTrackArtistCredit} from '#release-artist-actions.ts';
-import {apiGet, apiRequest, tryApiGet} from '@repo/musicbrainz-ext/api-client';
+import {getJsEntity} from '@repo/musicbrainz-api/internal';
+import {tryBrowseReleases} from '@repo/musicbrainz-api/browse';
+import {getJsMedium} from '@repo/musicbrainz-api/internal';
+import {resolveMediumUrl} from '@repo/musicbrainz-api/lookup';
 import {MBID_REGEXP} from '@repo/musicbrainz-ext/constants';
 import {getRelease} from '@repo/musicbrainz-ext/release-editor';
 import {MediumT, ReleaseT} from 'typedbrainz/types';
@@ -17,11 +20,7 @@ export async function getReleaseGroupSources() {
     return [];
   }
 
-  const response = await tryApiGet<{releases?: ReleaseSource[]}>('release', {
-    'release-group': releaseGroup.gid,
-    inc: 'artist-credits+media',
-    fmt: 'json',
-  });
+  const response = await tryBrowseReleases(releaseGroup.gid, ['artist-credits', 'media']);
   return (response?.releases ?? []).filter(source => source.id !== release.gid);
 }
 
@@ -31,10 +30,7 @@ export async function getSourceRelease(value: string) {
     throw new Error('Paste a release or medium MBID or URL.');
   }
 
-  const release = await tryApiGet<ReleaseT>(`/ws/js/release/${source.releaseId}`);
-  if (!release) {
-    throw new Error('The source release could not be found.');
-  }
+  const release = await getJsEntity<ReleaseT>(source.releaseId);
 
   const sourceMediums = source.mediumPosition
     ? release.mediums?.filter(medium => medium.position === source.mediumPosition)
@@ -67,8 +63,8 @@ export function getSourceTrackArtistCredits(release: ReleaseT, mediumPosition?: 
 async function parseSource(value: string) {
   const mediumMatch = value.match(mediumUrlPattern);
   if (mediumMatch) {
-    const response = await apiRequest(`/medium/${mediumMatch[1]}`);
-    const discMatch = response.url.match(releaseDiscUrlPattern);
+    const url = await resolveMediumUrl(mediumMatch[1]!);
+    const discMatch = url.match(releaseDiscUrlPattern);
     if (!discMatch) {
       throw new Error('The medium could not be resolved to a release disc.');
     }
@@ -99,10 +95,6 @@ function releaseSourceUrl(releaseId: string, mediumPosition?: number) {
 async function releaseWithMediums(release: ReleaseT, mediums: readonly MediumT[] | undefined): Promise<ReleaseT> {
   return {
     ...release,
-    mediums: await Promise.all((mediums ?? []).map(fetchMediumFromJsMedium)),
+    mediums: await Promise.all((mediums ?? []).map(medium => getJsMedium(medium.id))),
   };
-}
-
-async function fetchMediumFromJsMedium(medium: MediumT): Promise<MediumT> {
-  return await apiGet<MediumT>(`/ws/js/medium/${medium.id}`);
 }

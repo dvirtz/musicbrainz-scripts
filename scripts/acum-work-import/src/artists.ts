@@ -1,3 +1,4 @@
+import {trySearch} from '@repo/musicbrainz-api/search';
 import {CreatorFull, Creators, creatorUrl, IPBaseNumber} from '#acum.ts';
 import {compareInsensitive} from '@repo/musicbrainz-ext/compare';
 import {
@@ -7,8 +8,8 @@ import {
   TRANSLATOR_LINK_TYPE_ID,
   WRITER_LINK_TYPE_ID,
 } from '@repo/musicbrainz-ext/constants';
-import {ArtistSearchResultsT} from '@repo/musicbrainz-ext/search-results';
-import {tryApiGet, tryLookupByUrl} from '@repo/musicbrainz-ext/api-client';
+import {tryLookupByUrl} from '@repo/musicbrainz-api/lookup';
+import {getJsEntity} from '@repo/musicbrainz-api/internal';
 import {ArtistT} from 'typedbrainz/types';
 
 export type ArtistLinkTypeID =
@@ -52,10 +53,9 @@ async function findArtist(ipBaseNumber: IPBaseNumber, creators: Creators | undef
       match = 'missing';
       return null;
     }
-    const byIpi = await tryApiGet<ArtistSearchResultsT>('artist', {
+    const byIpi = await trySearch('artist', {
       query: `ipi:${creator.number}`,
       limit: 1,
-      fmt: 'json',
     });
     if (byIpi && byIpi.artists.length > 0) {
       return byIpi.artists[0]!.id;
@@ -66,20 +66,18 @@ async function findArtist(ipBaseNumber: IPBaseNumber, creators: Creators | undef
       return byLink.relations[0]!.artist.id;
     }
 
-    const byName = await tryApiGet<ArtistSearchResultsT>('artist', {
+    const byName = await trySearch('artist', {
       query: `name:(${creator.creatorHebName} OR ${creator.creatorEngName})`,
       limit: 1,
-      fmt: 'json',
     });
     if (byName && byName.artists.length > 0 && nameMatch(creator, byName.artists[0]!.name)) {
       match = {type: 'name', id: byName.artists[0]!.id, name: byName.artists[0]!.name};
       return byName.artists[0]!.id;
     }
 
-    const byAlias = await tryApiGet<ArtistSearchResultsT>('artist', {
+    const byAlias = await trySearch('artist', {
       query: `alias:(${creator.creatorHebName} OR ${creator.creatorEngName})`,
       limit: 1,
-      fmt: 'json',
     });
     if (
       byAlias &&
@@ -95,7 +93,10 @@ async function findArtist(ipBaseNumber: IPBaseNumber, creators: Creators | undef
   })();
 
   if (artistMBID) {
-    const artist = await tryApiGet<ArtistT>(`/ws/js/entity/${artistMBID}`);
+    const artist = await getJsEntity<ArtistT>(artistMBID).catch(error => {
+      console.error('Failed to fetch artist:', error);
+      return null;
+    });
     return {artist, match};
   }
 

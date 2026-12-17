@@ -1,5 +1,5 @@
 import {expect} from '@playwright/test';
-import type {Release} from '@dvirtz/musicbrainz/api-types';
+import type {Release} from '@repo/musicbrainz-api/lookup';
 import type {releaseSidebarLinks} from '#release-seed.ts';
 import {test as base} from '@repo/test-support/musicbrainz-test';
 import {UserscriptPage} from '@repo/test-support/userscript-page';

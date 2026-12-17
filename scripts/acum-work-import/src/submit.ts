@@ -1,14 +1,17 @@
 import {editDataToFormData, WorkEditData} from '#work-edit-data.ts';
 import {MBID_REGEXP} from '@repo/musicbrainz-ext/constants';
 import {editNote} from '@repo/musicbrainz-ext/edit-note';
-import {apiRequest, apiGet} from '@repo/musicbrainz-ext/api-client';
+import {getJsEntity} from '@repo/musicbrainz-api/internal';
+import {submitForm} from '@repo/musicbrainz-api/edits';
 import {WorkT} from 'typedbrainz/types';
 
-export async function submitWork(action: string, editData: WorkEditData): Promise<WorkT> {
+export type WorkFormAction = '/work/create' | `/work/${string}/edit`;
+
+export async function submitWork(action: WorkFormAction, editData: WorkEditData): Promise<WorkT> {
   const body = editDataToFormData(editData);
   body.append('edit-work.edit_note', editNote() ?? '');
 
-  const response = await apiRequest(action, {method: 'POST', body});
+  const response = await submitForm(action, body);
   const url = action.endsWith('/edit') ? action : response.url;
   // tests return the mbid in json to avoid redirection
   const mbid = url.match(MBID_REGEXP)?.[0] ?? ((await response.json()) as {mbid?: string}).mbid;
@@ -16,7 +19,7 @@ export async function submitWork(action: string, editData: WorkEditData): Promis
     throw new Error(`url does not include MBID: ${response.url}`);
   }
 
-  return await apiGet<WorkT>(`/ws/js/entity/${mbid}`);
+  return await getJsEntity<WorkT>(mbid);
 }
 
 export function replaceSubmitButton(submitWorks: (originalSubmitButton: HTMLButtonElement) => Promise<void>) {

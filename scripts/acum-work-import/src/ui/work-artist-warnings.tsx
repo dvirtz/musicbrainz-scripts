@@ -17,7 +17,7 @@ import {ArtistT} from 'typedbrainz/types';
 import {WorkWarning, WorkWarningContext} from '#work-warning.ts';
 import type {WarningStore} from '#warning-store.ts';
 import {addArtistRelationship} from '#relationships.ts';
-import {apiLookup} from '@repo/musicbrainz-ext/api-client';
+import {apiLookup} from '@repo/musicbrainz-api/lookup';
 
 function artistUpdateAction(
   track: WorkBean,

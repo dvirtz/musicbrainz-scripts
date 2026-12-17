@@ -1,8 +1,8 @@
 import classes from '#editor.module.css';
 import {WorkSearchDetails, WorkSearchLanguage} from '#work-search-details.tsx';
 import {prioritizePerformedWorks, searchWorks, WorkSearchResult} from '#work-search.ts';
-import {apiGet, apiLookup} from '@repo/musicbrainz-ext/api-client';
-import type {ArtistSearchResultsT} from '@repo/musicbrainz-ext/search-results';
+import {apiLookup} from '@repo/musicbrainz-api/lookup';
+import {search as searchApi} from '@repo/musicbrainz-api/search';
 import {MBID_REGEXP} from '@repo/musicbrainz-ext/constants';
 import {SetlistEntity} from '@repo/musicbrainz-ext/setlist';
 import {createEffect, createSignal, createUniqueId, For, on, onCleanup, Show} from 'solid-js';
@@ -70,7 +70,7 @@ export function EntityInput(props: {
           if (id) {
             return [await apiLookup('artist', id, {signal})];
           } else {
-            const {artists} = await apiGet<ArtistSearchResultsT>('artist/', {fmt: 'json', query, limit: 10}, signal);
+            const {artists} = await searchApi('artist', {query, limit: 10}, signal);
             return artists;
           }
         }

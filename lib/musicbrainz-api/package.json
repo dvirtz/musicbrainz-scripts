@@ -1,0 +1,29 @@
+{
+  "name": "@repo/musicbrainz-api",
+  "description": "Typed MusicBrainz API operations",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./lookup": "./src/lookup.ts",
+    "./search": "./src/search.ts",
+    "./browse": "./src/browse.ts",
+    "./internal": "./src/internal.ts",
+    "./edits": "./src/edits.ts"
+  },
+  "imports": {
+    "#*": "./src/*"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@repo/fetch": "workspace:*"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "eslint": "*",
+    "typescript": "*"
+  }
+}

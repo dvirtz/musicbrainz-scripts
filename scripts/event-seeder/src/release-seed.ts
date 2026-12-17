@@ -6,7 +6,7 @@ import type {
   Relationship,
   Release,
   RelInclude,
-} from '@dvirtz/musicbrainz/api-types';
+} from '@repo/musicbrainz-api/lookup';
 import {
   EVENT_CONDUCTOR_RELATIONSHIP_TYPE_ID,
   EVENT_ENGINEER_RELATIONSHIP_TYPE_ID,

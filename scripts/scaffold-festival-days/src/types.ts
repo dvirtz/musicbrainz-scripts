@@ -1,4 +1,4 @@
-import type {MinimalPlace} from '@dvirtz/musicbrainz/api-types';
+import type {MinimalPlace} from '@repo/musicbrainz-api/lookup';
 
 export type {EventWithSubEvents} from '@repo/musicbrainz-ext/event-api-types';
 
