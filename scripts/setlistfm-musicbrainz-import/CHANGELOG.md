@@ -1,3 +1,7 @@
+## @dvirtz/setlistfm-musicbrainz-import-v1.9.1-beta.2 (2026-12-17)
+
+* refactor: introduce typed MusicBrainz API package ([f88a6d0](https://github.com/dvirtz/musicbrainz-scripts/commit/f88a6d0))
+
 ## @dvirtz/setlistfm-musicbrainz-import-v1.9.1-beta.1 (2026-12-13)
 
 * refactor: use musicbrainz-ts for all scripts ([54e5152](https://github.com/dvirtz/musicbrainz-scripts/commit/54e5152))
