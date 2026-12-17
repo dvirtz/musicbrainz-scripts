@@ -5,7 +5,7 @@ import {
   EVENT_PART_OF_RELATIONSHIP_TYPE_ID,
 } from '#constants.ts';
 import {editNoteFormat} from '#edit-note.ts';
-import type {EventWithRelations, SeriesWithRelations} from '#event-api-types.ts';
+import type {EventWithRelations, SeriesWithRelations} from '@repo/musicbrainz-ext/event-api-types';
 import {parseDateParts} from '#date.ts';
 import {EventForm} from '#event-form.ts';
 import {linkTypeId} from '#type-info.ts';

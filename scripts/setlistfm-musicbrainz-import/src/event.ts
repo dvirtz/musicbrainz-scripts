@@ -3,7 +3,7 @@ import {findVenue} from '#place.ts';
 import {addCoverComment as addCoverCommentOption} from '#settings.tsx';
 import {createUI} from '#ui.tsx';
 import {tryFetchText} from '@repo/fetch/fetch';
-import {tryLookupByUrl} from '@repo/musicbrainz-ext/api-client';
+import {tryLookupByUrl} from '@repo/musicbrainz-api/lookup';
 import {
   EVENT_GUEST_PERFORMER_RELATIONSHIP_TYPE_ID,
   EVENT_HELD_AT_RELATIONSHIP_TYPE_ID,

@@ -1,4 +1,4 @@
-import type {Event, RelInclude, Series} from '@dvirtz/musicbrainz/api-types';
+import type {Event, RelInclude, Series} from '@repo/musicbrainz-api/lookup';
 
 export const EVENT_RELATION_INCLUDES = [
   'area-rels',

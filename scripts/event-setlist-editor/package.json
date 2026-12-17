@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@repo/common-types": "workspace:*",
+    "@repo/musicbrainz-api": "workspace:*",
     "@repo/musicbrainz-ext": "workspace:*",
     "@repo/rxjs-ext": "workspace:*",
     "dom-mutations": "*",

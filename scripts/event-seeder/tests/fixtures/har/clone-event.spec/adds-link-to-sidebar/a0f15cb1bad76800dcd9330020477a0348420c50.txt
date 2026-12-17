@@ -1,0 +1,3 @@
+{"sent_at":"2026-12-16T13:41:49.963Z","sdk":{"name":"sentry.javascript.browser","version":"7.119.2"}}
+{"type":"session"}
+{"sid":"4d4cf8a22ec7493aa95696344d1532d5","init":true,"started":"2026-12-16T13:41:49.963Z","timestamp":"2026-12-16T13:41:49.963Z","status":"ok","errors":0,"attrs":{"release":"ba36776a7b","environment":"test","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36"}}

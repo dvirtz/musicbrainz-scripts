@@ -1,5 +1,5 @@
 import {releaseSidebarLinks} from '#release-seed.ts';
-import {tryApiLookup} from '@repo/musicbrainz-ext/api-client';
+import {tryApiLookup} from '@repo/musicbrainz-api/lookup';
 import {MBID_REGEXP} from '@repo/musicbrainz-ext/constants';
 import {EVENT_RELATION_INCLUDES, SERIES_RELATION_INCLUDES} from '@repo/musicbrainz-ext/event-api-types';
 import {seedCloneEvent, seedSeriesEvent, seedSubEvent} from '@repo/musicbrainz-ext/event-seed';

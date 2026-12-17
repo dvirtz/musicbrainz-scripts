@@ -1,6 +1,7 @@
+import {trySearch} from '@repo/musicbrainz-api/search';
+import {submitForm} from '@repo/musicbrainz-api/edits';
 import type {EventWithSubEvents, MBPlace} from '#types.ts';
-import type {MinimalPlace} from '@dvirtz/musicbrainz/api-types';
-import {apiRequest, tryApiGet, tryApiLookup} from '@repo/musicbrainz-ext/api-client';
+import {tryApiLookup} from '@repo/musicbrainz-api/lookup';
 import {
   EVENT_HELD_AT_RELATIONSHIP_TYPE_ID,
   EVENT_PART_OF_RELATIONSHIP_TYPE_ID,
@@ -17,10 +18,6 @@ const heldAtTypeGid = PLazy.from(async () => linkTypeGid(EVENT_HELD_AT_RELATIONS
 const partOfTypeGid = PLazy.from(async () => linkTypeGid(PLACE_PART_OF_RELATIONSHIP_TYPE_ID));
 
 const PLACE_URL_REGEXP = new RegExp(`/place/(${MBID_REGEXP.source})`, 'i');
-
-type MBPlaceSearchResponse = {
-  places?: MinimalPlace[];
-};
 
 export async function fetchEvent(eventGid: string): Promise<EventWithSubEvents | null> {
   return await tryApiLookup('event', eventGid, {inc: SUB_EVENT_INCLUDES});
@@ -80,9 +77,8 @@ export async function searchPlaces(query: string): Promise<MBPlace[]> {
     return [];
   }
 
-  const response = await tryApiGet<MBPlaceSearchResponse>('place', {
+  const response = await trySearch('place', {
     query: trimmedQuery,
-    fmt: 'json',
     limit: 10,
   });
 
@@ -144,10 +140,7 @@ export async function createSubEvent(
   }
 
   try {
-    const response = await apiRequest('/event/create', {
-      method: 'POST',
-      body: formData.build(),
-    });
+    const response = await submitForm('/event/create', formData.build());
 
     const mbidFromUrl = response.url.match(MBID_REGEXP)?.[0];
     if (mbidFromUrl) {

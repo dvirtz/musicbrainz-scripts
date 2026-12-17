@@ -7,7 +7,7 @@ import {AcumWorkType} from '#acum-work-type.ts';
 import {trackName, WorkBean, workId, workISWCs, workLanguage, WorkLanguage, workType} from '#acum.ts';
 import {shouldSetLanguage} from '#ui/settings.tsx';
 import {mergeArrays} from '@repo/common/merge-arrays';
-import {apiLookup} from '@repo/musicbrainz-ext/api-client';
+import {apiLookup} from '@repo/musicbrainz-api/lookup';
 import {parseIntegerOrNull} from '@repo/musicbrainz-ext/parse-integer-or-null';
 import {
   resolveId,

@@ -1,4 +1,4 @@
-import {tryApiLookup} from '@repo/musicbrainz-ext/api-client';
+import {tryApiLookup} from '@repo/musicbrainz-api/lookup';
 import {
   EVENT_RELATION_INCLUDES,
   SERIES_RELATION_INCLUDES,

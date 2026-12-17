@@ -1,6 +1,6 @@
 import {convertMonth} from '#convert-month.ts';
 import {createUI} from '#ui.tsx';
-import {tryLookupByUrl} from '@repo/musicbrainz-ext/api-client';
+import {tryLookupByUrl} from '@repo/musicbrainz-api/lookup';
 import {editNoteFormat} from '@repo/musicbrainz-ext/edit-note';
 
 enum TypeID {
