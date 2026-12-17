@@ -20,8 +20,7 @@ export async function apiLookup<Type extends EntityType, Include extends EntityI
   return await apiGet(
     `${entityType}/${encodeURIComponent(gid)}`,
     {
-      fmt: 'json',
-      inc: options.inc?.join(' '),
+      inc: options.inc?.join('+'),
       status: options.status?.join('|'),
       type: options.type?.join('|'),
     },
@@ -37,8 +36,7 @@ export async function tryApiLookup<Type extends EntityType, Include extends Enti
   return await tryApiGet(
     `${entityType}/${encodeURIComponent(gid)}`,
     {
-      fmt: 'json',
-      inc: options.inc?.join(' '),
+      inc: options.inc?.join('+'),
       status: options.status?.join('|'),
       type: options.type?.join('|'),
     },
@@ -50,7 +48,7 @@ export async function tryLookupByUrl<Include extends UrlInclude = never>(
   resource: URL,
   options: IncludeOptions<Include> = {}
 ): Promise<Url<Include> | null> {
-  return await tryApiGet('url', {fmt: 'json', resource: resource.href, inc: options.inc?.join(' ')}, options.signal);
+  return await tryApiGet('url', {inc: options.inc?.join('+'), resource: resource.href}, options.signal);
 }
 
 export async function tryLookupIswc(iswc: string): Promise<IswcLookupResultsT | null> {

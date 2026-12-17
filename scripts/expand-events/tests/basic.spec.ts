@@ -140,7 +140,8 @@ test.describe('expand-events', () => {
     const pendingLookup = new Promise<void>(resolve => {
       finishLookup = resolve;
     });
-    const detailsUrl = `**/ws/2/event/*?inc=${encodeURIComponent('event-rels+place-rels')}`;
+    const detailsUrl = (url: URL) =>
+      url.pathname.startsWith('/ws/2/event/') && url.searchParams.get('inc') === 'event-rels+place-rels';
     const unroute = await userscriptPage.route(detailsUrl, async (route, request) => {
       await pendingLookup;
       await route.fulfill({
@@ -160,7 +161,7 @@ test.describe('expand-events', () => {
     });
     await userscriptPage.goto(`/event/${FESTIVAL_GID}`);
 
-    const lookup = page.waitForRequest(detailsUrl);
+    const lookup = page.waitForRequest(request => detailsUrl(new URL(request.url())));
     await page.getByRole('button', {name: 'Expand all'}).click();
     await lookup;
     await expect(page.getByRole('button', {name: /^Collapse event /}).first()).toBeVisible();
