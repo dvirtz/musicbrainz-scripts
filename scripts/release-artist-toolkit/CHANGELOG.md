@@ -1,3 +1,8 @@
+## @dvirtz/release-artist-toolkit-v1.1.3-beta.2 (2026-12-17)
+
+* fix: preserve lookup URLs and refresh credit fixtures ([f1740b0](https://github.com/dvirtz/musicbrainz-scripts/commit/f1740b0))
+* refactor: introduce typed MusicBrainz API package ([f88a6d0](https://github.com/dvirtz/musicbrainz-scripts/commit/f88a6d0))
+
 ## @dvirtz/release-artist-toolkit-v1.1.3-beta.1 (2026-12-13)
 
 * refactor: use musicbrainz-ts for all scripts ([54e5152](https://github.com/dvirtz/musicbrainz-scripts/commit/54e5152))
