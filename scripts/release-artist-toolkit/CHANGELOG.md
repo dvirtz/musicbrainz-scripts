@@ -1,3 +1,7 @@
+## @dvirtz/release-artist-toolkit-v1.1.3 (2026-12-22)
+
+* refactor: introduce typed MusicBrainz API package ([9aba24f](https://github.com/dvirtz/musicbrainz-scripts/commit/9aba24f))
+
 ## @dvirtz/release-artist-toolkit-v1.1.2 (2026-08-31)
 
 * fix(release-artist-toolkit): make sure copied artists are loaded ([8d61080](https://github.com/dvirtz/musicbrainz-scripts/commit/8d61080))
