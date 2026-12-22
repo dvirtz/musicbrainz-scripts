@@ -1,3 +1,8 @@
+## @dvirtz/add-sub-event-v1.2.1 (2026-12-22)
+
+* refactor: introduce typed MusicBrainz API package ([9aba24f](https://github.com/dvirtz/musicbrainz-scripts/commit/9aba24f))
+* test: add diagnostic edit notes to test fixtures ([fbce4cc](https://github.com/dvirtz/musicbrainz-scripts/commit/fbce4cc))
+
 ## @dvirtz/add-sub-event-v1.2.0 (2026-07-30)
 
 * feat(event-seeder): seed event from event series ([af13bc9](https://github.com/dvirtz/musicbrainz-scripts/commit/af13bc9))
