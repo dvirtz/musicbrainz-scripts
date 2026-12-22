@@ -1,3 +1,8 @@
+## @dvirtz/acum-work-import-v1.24.1 (2026-12-22)
+
+* refactor: introduce typed MusicBrainz API package ([9aba24f](https://github.com/dvirtz/musicbrainz-scripts/commit/9aba24f))
+* test: add diagnostic edit notes to test fixtures ([fbce4cc](https://github.com/dvirtz/musicbrainz-scripts/commit/fbce4cc))
+
 ## @dvirtz/acum-work-import-v1.24.0 (2026-12-02)
 
 * fix(acum-work-import): avoid adding duplicate URLs ([a87a479](https://github.com/dvirtz/musicbrainz-scripts/commit/a87a479))
