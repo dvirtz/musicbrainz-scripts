@@ -1,2 +1,5 @@
 # babel always generates LF line endings
 *.user.js text eol=lf
+
+# Treat recorded fixtures as generated, indivisible snapshots.
+scripts/*/tests/fixtures/har/** -merge linguist-generated
