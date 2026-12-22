@@ -1,3 +1,8 @@
+## @dvirtz/event-seeder-v1.1.2 (2026-12-22)
+
+* refactor: introduce typed MusicBrainz API package ([9aba24f](https://github.com/dvirtz/musicbrainz-scripts/commit/9aba24f))
+* test: add diagnostic edit notes to test fixtures ([fbce4cc](https://github.com/dvirtz/musicbrainz-scripts/commit/fbce4cc))
+
 ## @dvirtz/event-seeder-v1.1.1 (2026-12-02)
 
 * fix(acum-work-import): preserve existing work languages ([6cf35c0](https://github.com/dvirtz/musicbrainz-scripts/commit/6cf35c0))
