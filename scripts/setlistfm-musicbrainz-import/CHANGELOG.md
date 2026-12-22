@@ -1,3 +1,7 @@
+## @dvirtz/setlistfm-musicbrainz-import-v1.9.1 (2026-12-22)
+
+* refactor: introduce typed MusicBrainz API package ([9aba24f](https://github.com/dvirtz/musicbrainz-scripts/commit/9aba24f))
+
 ## @dvirtz/setlistfm-musicbrainz-import-v1.9.0 (2026-07-30)
 
 * feat(event-seeder): seed event from event series ([af13bc9](https://github.com/dvirtz/musicbrainz-scripts/commit/af13bc9))
